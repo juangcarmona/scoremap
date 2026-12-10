@@ -17,6 +17,15 @@ Product Change apply route. Architecture decisions live in ArcShape section 09.
 Use the installed Lighthouse profile guides when touching React, PWA or styling.
 For interface design and redesign, also use .agents/skills/impeccable/SKILL.md
 and docs/design/scoremap-design-process.md; product requirements remain authoritative.
+Select task methods through .agents/skills/lighthouse-audience-guidance/SKILL.md:
+use write-like-human for human-facing text, write-for-llms for agent instructions,
+write-maintainable-code for implementation, and design-interfaces for interface
+work alongside the selected profiles. These methods do not replace ProductShape,
+ArcShape or lifecycle contracts. review-pr reviews a candidate change; `/review`
+retains the integrated-delivery closure contract.
+Keep ProductShape material in its configured canonical location under docs and
+architecture decisions in the installed ArcShape layout under docs/architecture,
+including section 09. Do not create competing product or architecture trees.
 Consult docs/evidence/bootstrap/infrastructure.md before native workflow dispatch.
 Enforced checks and current-head owner decisions remain integration gates.
 
