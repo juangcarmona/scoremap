@@ -39,7 +39,21 @@ public class PianoEditorModel(
 
     private var notes: List<PerformedNote> by mutableStateOf(initial)
 
+    internal val midi = MidiVoicingCapture()
+
     public val selected: List<PerformedNote> get() = notes.sortedWith(compareBy({ it.midi }, { it.hand }))
+
+    internal val preview: List<PerformedNote> get() =
+        midi.applyHandTo(notes).sortedWith(
+            compareBy({
+                it.midi
+            }, { it.hand }),
+        )
+
+    internal fun keepMidiCapture() {
+        notes = midi.applyHandTo(notes)
+        midi.cancel()
+    }
 
     /** Selected pitches the window cannot show; they stay selected and are listed with their names. */
     public val hidden: List<String> get() = window.hidden(notes.map { it.midi }).distinct().map(Piano::label)
@@ -67,8 +81,14 @@ public class PianoEditorModel(
 
     /** The same keys marked for any [selection], such as the one note a phrase editor has selected. */
     public fun keys(selection: List<PerformedNote>): List<KeyView> =
-        Piano.keys.filter { window.contains(it.midi) }.map { key ->
-            val played = selection.filter { it.midi == key.midi }
+        pianoKeyViews(selection).filter { window.contains(it.midi) }
+
+    internal fun fullKeyboard(): List<KeyView> = pianoKeyViews(preview)
+
+    private fun pianoKeyViews(selection: List<PerformedNote>): List<KeyView> {
+        val handByPitch = selection.groupBy(PerformedNote::midi)
+        return Piano.keys.map { key ->
+            val played = handByPitch[key.midi].orEmpty()
             KeyView(
                 key.midi,
                 key.name,
@@ -77,4 +97,5 @@ public class PianoEditorModel(
                 played.minByOrNull { it.hand }?.hand,
             )
         }
+    }
 }

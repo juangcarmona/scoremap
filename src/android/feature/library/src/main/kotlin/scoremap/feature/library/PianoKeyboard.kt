@@ -1,5 +1,6 @@
 package scoremap.feature.library
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,12 +51,15 @@ private data class PianoGeometry(
     val black: Dp,
     val height: Dp,
     val blackHeight: Dp,
+    val showMiddleC: Boolean,
 )
 
 internal data class PianoPresentation(
     val keySignature: KeySignature?,
     val compact: Boolean = false,
     val centerMidi: Int? = null,
+    val markMiddleC: Boolean = false,
+    val followMidi: Int? = null,
 )
 
 internal fun paletteColor(hex: String): Color = Color(("ff" + hex.removePrefix("#")).toLong(HEX_RADIX).toInt())
@@ -84,6 +88,7 @@ internal fun PianoKeyboard(
                 width * (BlackWidth / WhiteWidth),
                 if (compact) 60.dp * scale else WhiteHeight * scale,
                 if (compact) 32.dp * scale else BlackHeight * scale,
+                settings.markMiddleC && (compact || presentation?.markMiddleC == true),
             )
         val maximum = (width * whites.size - maxWidth).coerceAtLeast(0.dp)
         val center = centerMidi?.let { midi -> whites.indexOfFirst { it.midi >= midi }.takeIf { it >= 0 } }
@@ -91,7 +96,30 @@ internal fun PianoKeyboard(
             val target = center?.let { (width * it - maxWidth / 2).coerceIn(0.dp, maximum) } ?: 0.dp
             scroll.scrollTo(with(density) { target.toPx().roundToInt() })
         }
+        val follow = presentation?.followMidi?.let { midi -> whites.indexOfLast { it.midi <= midi }.coerceAtLeast(0) }
+        FollowPlayedKey(scroll, follow, width, maxWidth, maximum)
         Box(Modifier.horizontalScroll(scroll)) { PianoKeys(keys, geometry, compact, presentation?.keySignature, onKey) }
+    }
+}
+
+@Composable
+private fun FollowPlayedKey(
+    scroll: ScrollState,
+    index: Int?,
+    keyWidth: Dp,
+    width: Dp,
+    maximum: Dp,
+) {
+    val density = LocalDensity.current
+    LaunchedEffect(index, width, keyWidth) {
+        if (index == null) return@LaunchedEffect
+        val start = with(density) { (keyWidth * index).toPx() }
+        val key = with(density) { keyWidth.toPx() }
+        val right = scroll.value + with(density) { width.toPx() }
+        if (start < scroll.value + key || start + key > right) {
+            val target = (keyWidth * index - width / 2).coerceIn(0.dp, maximum)
+            scroll.scrollTo(with(density) { target.toPx().roundToInt() })
+        }
     }
 }
 
@@ -131,7 +159,7 @@ private fun PianoKeys(
             }
         }
         val middle = whites.indexOfFirst { it.midi == MIDDLE_C }
-        if (compact && LocalAppSettings.current.markMiddleC && middle >= 0) {
+        if (geometry.showMiddleC && middle >= 0) {
             Box(
                 Modifier
                     .offset(x = geometry.white * middle)

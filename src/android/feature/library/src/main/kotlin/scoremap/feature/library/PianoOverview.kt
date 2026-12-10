@@ -1,6 +1,7 @@
 package scoremap.feature.library
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -29,14 +31,27 @@ private val allKeys = PianoWindow(Piano.whiteKeys.first().midi, Piano.whiteKeys.
 internal fun PianoOverview(
     notes: List<PerformedNote>,
     key: KeySignature? = null,
+    onZoomTo: ((Int) -> Unit)? = null,
 ) {
     val notation = LocalAppSettings.current.notation
+    val zoom =
+        if (onZoomTo == null) {
+            Modifier
+        } else {
+            Modifier.pointerInput(onZoomTo) {
+                detectTapGestures { point ->
+                    val index = (point.x / size.width * Piano.whiteKeys.size).toInt().coerceIn(Piano.whiteKeys.indices)
+                    onZoomTo(Piano.whiteKeys[index].midi)
+                }
+            }
+        }
     PianoDiagram(
         notes.map { it.midi }.toSet(),
-        Modifier.fillMaxWidth().height(48.dp).semantics {
+        Modifier.fillMaxWidth().height(48.dp).then(zoom).semantics {
             val names = notes.joinToString { displayNoteLabel(it.midi, notation, keySignature = key) }
             contentDescription = "Full 88-key piano. Selected: $names"
         },
+        markMiddleC = true,
     )
 }
 

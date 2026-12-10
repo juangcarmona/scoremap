@@ -81,18 +81,12 @@ private fun VoicingHeading(
 private fun VoicingKeys(edit: VoicingEdit) {
     val piano = edit.piano
     val notation = LocalAppSettings.current.notation
-    val advanced = edit.sketch == null
-    if (advanced) PianoOverview(piano.selected, edit.key)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ActionButton("Left hand", "Enter left hand", chosen = piano.hand == Hand.LEFT) { piano.chooseHand(Hand.LEFT) }
-        ActionButton("Right hand", "Enter right hand", chosen = piano.hand == Hand.RIGHT) {
-            piano.chooseHand(Hand.RIGHT)
-        }
-        PianoRangeControls(piano, showEnds = advanced)
+    VoicingPiano(piano, edit.key)
+    if (edit.sketch ==
+        null
+    ) {
+        StaffCanvas(listOf(staffColumn(piano.preview.map { it.midi }.distinct(), edit.key)), edit.key)
     }
-    val center = (piano.window.lowest + piano.window.highest) / 2
-    PianoKeyboard(piano.keys(), presentation = PianoPresentation(edit.key, centerMidi = center), onKey = piano::toggle)
-    if (advanced) StaffCanvas(listOf(staffColumn(piano.selected.map { it.midi }.distinct(), edit.key)), edit.key)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Left hand: ${selectedText(edit, Hand.LEFT, notation)}")
         Text("Right hand: ${selectedText(edit, Hand.RIGHT, notation)}")
@@ -104,7 +98,7 @@ private fun selectedText(
     hand: Hand,
     notation: NoteNotation,
 ): String =
-    edit.piano.selected
+    edit.piano.preview
         .filter { it.hand == hand }
         .joinToString(" · ") {
             displayNoteLabel(it.midi, notation, keySignature = edit.key)
@@ -115,6 +109,7 @@ private fun saveVoicing(
     edit: VoicingEdit,
 ) {
     if (holder.busy) return
+    edit.piano.keepMidiCapture()
     val notes = edit.piano.selected
     holder.act(onLoaded = { if (it == Notice.VOICING_SAVED) holder.editing = null }) { mode ->
         val parts = holder.models.editors.parts

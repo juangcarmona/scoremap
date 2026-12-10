@@ -3,6 +3,9 @@ package scoremap.app
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -28,6 +31,10 @@ import org.junit.runner.RunWith
 import scoremap.android.MainActivity
 import scoremap.android.ScoreMapStores
 import scoremap.feature.library.LibraryModels
+import scoremap.feature.library.LibraryScreen
+import scoremap.feature.library.MidiNoteSource
+import scoremap.feature.library.MidiNoteSourceProvider
+import scoremap.feature.library.ScoreMapTheme
 import scoremap.library.Hand
 import scoremap.library.Mode
 import scoremap.library.PerformedNote
@@ -163,6 +170,86 @@ public class CompactConsoleTest {
         edited.assert(
             SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Left hand: Fa♯4. Right hand: Do♯4"),
         )
+    }
+
+    @Test
+    public fun midiCaptureKeepsBothHandsBelowMiddleCAndReturnsToTouchOnDisconnect() {
+        val midi = TestMidiKeyboard()
+        launch().use { scenario ->
+            lateinit var models: LibraryModels
+            scenario.onActivity { models = it.models }
+            val songId = seedTwoHandedSketch(models)
+            scenario.onActivity { activity ->
+                activity.setContent {
+                    MidiNoteSourceProvider(midi) {
+                        ScoreMapTheme { LibraryScreen(models, ColorPainter(Color.Transparent), {}) }
+                    }
+                }
+            }
+            compose.clickControl("Open Micro intro")
+            compose.clickControl("Edit song Micro intro")
+            compose.clickControl("Edit piano for F#sus2 [2], chord 3 of Intro")
+            compose.onNodeWithContentDescription("Capture MIDI").assertDoesNotExist()
+            compose.clickControl("Fit all 88 piano keys")
+            compose.waitForDescription("Full 88-key piano. Selected: F#4")
+            capture("voicing-88-keys")
+            compose.clickControl("Zoom in on piano")
+            compose.onNodeWithContentDescription("A0 key").performScrollTo().performClick()
+            compose.waitForDescription("A0 key, right hand")
+            captureMidiHands(scenario, midi)
+            compose.onNodeWithContentDescription("Capture MIDI").assertDoesNotExist()
+            compose.onNodeWithContentDescription("F3 key").performScrollTo().performClick()
+            compose.clickControl("Save voicing")
+            compose.waitForDescription("Edit piano for F#sus2 [2], chord 3 of Intro")
+            val reopened = models.detail.load(songId)!!
+            val third = reopened.chords[2].eventId
+            val saved =
+                reopened.parts
+                    .single()
+                    .voicings
+                    .single { it.eventId == third }
+                    .notes
+            assertEquals(
+                listOf(48 to Hand.LEFT, 48 to Hand.RIGHT, 52 to Hand.LEFT, 53 to Hand.RIGHT, 55 to Hand.RIGHT),
+                saved.map { it.midi to it.hand },
+            )
+        }
+    }
+
+    private fun captureMidiHands(
+        scenario: ActivityScenario<MainActivity>,
+        midi: TestMidiKeyboard,
+    ) {
+        scenario.onActivity { midi.connection?.invoke("CK88 test source") }
+        compose.clickControl("Enter left hand")
+        compose.clickControl("Capture MIDI")
+        scenario.onActivity { listOf(48, 52, 48).forEach { midi.note?.invoke(it) } }
+        compose.waitForText("Left hand: C3 · E3")
+        capture("voicing-midi-left")
+        compose.clickControl("Keep MIDI left hand")
+        compose.clickControl("Enter right hand")
+        compose.clickControl("Capture MIDI")
+        scenario.onActivity { listOf(48, 55).forEach { midi.note?.invoke(it) } }
+        compose.waitForText("Right hand: C3 · G3")
+        scenario.onActivity { midi.connection?.invoke(null) }
+        compose.waitForDescription("Enter right hand")
+    }
+
+    private class TestMidiKeyboard : MidiNoteSource {
+        var connection: ((String?) -> Unit)? = null
+        var note: ((Int) -> Unit)? = null
+
+        override fun observe(
+            onConnection: (String?) -> Unit,
+            onNote: (Int) -> Unit,
+        ): AutoCloseable {
+            connection = onConnection
+            note = onNote
+            return AutoCloseable {
+                connection = null
+                note = null
+            }
+        }
     }
 
     @Test
