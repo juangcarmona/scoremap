@@ -68,6 +68,10 @@ internal fun ComposeTestRule.waitForDescription(description: String) {
 
 /** Follow the musician's workspace destination before scrolling to its control. */
 internal fun ComposeTestRule.revealWorkspace(label: String) {
+    if (label == "Show Music" || label == "Show Parts") {
+        revealAdvancedDestination(label)
+        return
+    }
     val chordDetails = label.contains(" beats, lyric ")
     val destination =
         if (chordDetails) {
@@ -79,6 +83,7 @@ internal fun ComposeTestRule.revealWorkspace(label: String) {
                 }?.value
         }
     if (destination != null) {
+        if (destination == "Music" || destination == "Parts") revealAdvancedDestination("Show $destination")
         revealed(hasContentDescription("Show $destination"))
         val tab = onAllNodes(hasContentDescription("Show $destination"))
         if (tab.fetchSemanticsNodes().isNotEmpty()) {
@@ -95,6 +100,16 @@ internal fun ComposeTestRule.revealWorkspace(label: String) {
             runCatching { edit[0].performScrollTo() }
             edit[0].performClick()
         }
+    }
+}
+
+private fun ComposeTestRule.revealAdvancedDestination(description: String) {
+    val menu = onAllNodes(hasContentDescription("Show advanced editors"))
+    val destination = onAllNodes(hasContentDescription(description))
+    if (menu.fetchSemanticsNodes().isNotEmpty() && destination.fetchSemanticsNodes().isEmpty()) {
+        runCatching { menu[0].performScrollTo() }
+        menu[0].performClick()
+        waitUntil(TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty() }
     }
 }
 

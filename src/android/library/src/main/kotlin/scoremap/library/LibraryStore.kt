@@ -30,6 +30,9 @@ public sealed interface CommitOutcome {
 public interface LibraryStore {
     public fun load(): StoredLibrary
 
+    /** Current consultation data. Adapters may omit revision history from this read. */
+    public fun readCurrent(): Library = load().library
+
     /** The revision that acknowledged [commandId], or null when that command was never committed. */
     public fun acknowledged(commandId: String): Long?
 

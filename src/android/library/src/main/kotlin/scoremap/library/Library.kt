@@ -37,6 +37,8 @@ public data class Section(
     val cue: String = "",
     /** The shared harmonic form: measures with exact-time chord events; empty is valid. */
     val measures: List<Measure> = emptyList(),
+    /** Optional instrument/setup note for performance consultation; empty means absent. */
+    val performanceSetup: String = "",
 )
 
 /** A declared song key: a root with at most one accidental, major or minor. */
@@ -80,6 +82,7 @@ public data class MusicSet(
     val name: String,
     val songIds: List<SongId>,
     val revision: Long = 1,
+    val artwork: String? = null,
 )
 
 /** One acknowledged revision of a song's complete content. */
@@ -181,6 +184,7 @@ public data class Library internal constructor(
 public enum class Refusal {
     PERFORMANCE_MODE,
     INVALID_NAME,
+    INVALID_IMAGE,
     UNKNOWN_SONG,
     UNKNOWN_SECTION,
     UNKNOWN_SET,

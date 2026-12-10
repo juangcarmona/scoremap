@@ -1,10 +1,13 @@
 package scoremap.feature.library
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import scoremap.library.Fraction
 import scoremap.library.Hand
 import scoremap.library.PerformedNote
 import scoremap.library.PhraseItem
-import scoremap.music.Piano
+import scoremap.music.KeySignature
 
 /**
  * The state of the phrase editor: ordered notes and rests, the hand and length for the next entry, the selected
@@ -15,10 +18,10 @@ public class PhraseEditorModel(
 ) {
     public val piano: PianoEditorModel = PianoEditorModel(emptyList())
 
-    public var items: List<PhraseItem> = initial
+    public var items: List<PhraseItem> by mutableStateOf(initial)
         private set
 
-    public var selected: Int? = null
+    public var selected: Int? by mutableStateOf(null)
         private set
 
     /** The length given to the next note or rest; null while the timing is unknown. */
@@ -84,7 +87,10 @@ public class PhraseEditorModel(
     public fun keys(): List<KeyView> = piano.keys(listOfNotNull(selected?.let { items.getOrNull(it)?.pitch }))
 
     /** One line per step, such as "1. E4 (right hand), 1/2 beat" or "2. rest". */
-    public fun lines(): List<String> = items.mapIndexed { i, item -> "${i + 1}. " + describeStep(item) }
+    public fun lines(
+        notation: NoteNotation = NoteNotation.ANGLO_AMERICAN,
+        key: KeySignature? = null,
+    ): List<String> = items.mapIndexed { i, item -> "${i + 1}. " + describeStep(item, notation, key) }
 
     private fun append(item: PhraseItem) {
         items = items + item
@@ -93,9 +99,13 @@ public class PhraseEditorModel(
 }
 
 /** What a step reads as: its pitch or rest, and its length only when it was supplied. */
-internal fun describeStep(item: PhraseItem): String {
+internal fun describeStep(
+    item: PhraseItem,
+    notation: NoteNotation = NoteNotation.ANGLO_AMERICAN,
+    key: KeySignature? = null,
+): String {
     val what =
-        item.pitch?.let { "${Piano.label(it.midi)} (${if (it.hand == Hand.LEFT) "left" else "right"} hand)" }
+        item.pitch?.let { "${displayNoteLabel(it.midi, notation, keySignature = key)} (${handName(it.hand)})" }
             ?: "rest"
     return what + (item.duration?.let { ", $it beat" + if (it == Fraction.ONE) "" else "s" } ?: ", timing not set")
 }

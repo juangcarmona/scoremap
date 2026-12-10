@@ -125,7 +125,13 @@ function main() {
     mkdirSync(directory, { recursive: true });
   }
   const invocation = gradleInvocation(helperAvailable(), cacheRoot, aggregateFromArguments(process.argv.slice(2)));
-  const result = spawnSync(invocation.program, invocation.args, { cwd: androidRoot, env, stdio: 'inherit' });
+  const program = process.platform === 'win32' && invocation.program === './gradlew' ? 'gradlew.bat' : invocation.program;
+  const result = spawnSync(program, invocation.args, {
+    cwd: androidRoot,
+    env,
+    stdio: 'inherit',
+    shell: process.platform === 'win32' && program.endsWith('.bat'),
+  });
   if (result.error) throw result.error;
   verifyProjectLockVersions();
   verifyLocalCatalogLock(androidRoot);

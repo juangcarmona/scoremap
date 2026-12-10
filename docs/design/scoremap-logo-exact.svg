@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">ScoreMap logo study</title>
+  <desc id="desc">A brush treble clef in front of a compass constructed from two perpendicular axes.</desc>
+  <rect width="512" height="512" rx="28" fill="#fbf8f1"/>
+
+  <!-- The compass is one rigid group: its local axes are exactly 90 degrees apart. -->
+  <g transform="rotate(22 256 256)">
+    <circle cx="256" cy="256" r="196" fill="none" stroke="#111111" stroke-width="7"/>
+    <path d="M256 20 L242 72 L270 72 Z" fill="#aac3ff"/>
+    <path d="M256 492 L242 440 L270 440 Z" fill="#111111"/>
+    <path d="M20 256 L72 242 L72 270 Z" fill="#111111"/>
+    <path d="M492 256 L440 242 L440 270 Z" fill="#111111"/>
+  </g>
+
+  <!-- Brush-like treble-clef stroke, kept above the compass. -->
+  <g fill="none" stroke="#111111" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M276 74 C220 42 184 84 204 130 C224 175 290 168 310 214 C333 266 300 322 244 322 C186 322 154 281 171 235 C188 188 249 190 282 231 C323 282 333 401 276 442 C242 466 197 451 194 421 C192 397 220 388 235 410"/>
+    <path d="M255 146 C246 205 250 283 259 356 C264 404 258 441 241 463"/>
+  </g>
+  <path d="M271 74 C215 42 180 88 202 134" fill="none" stroke="#333333" stroke-width="5" stroke-linecap="round" opacity=".38"/>
+</svg>

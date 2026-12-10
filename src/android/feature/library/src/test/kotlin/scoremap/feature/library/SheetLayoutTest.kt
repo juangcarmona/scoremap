@@ -125,4 +125,50 @@ public class SheetLayoutTest {
         )
         assertNull(sheet.load("missing", false))
     }
+
+    @Test
+    public fun performanceRowsGroupRepeatedChordsAndRetainTheirDistinctPositions() {
+        form.addMeasure(songId, sectionId, "", Mode.EDIT)
+        val measure = measures().single().id
+        listOf("C 1", "G 1", "C 1", "C 1").forEach { chord(it, measure) }
+        form.addMeasure(songId, sectionId, "", Mode.EDIT)
+        chord("C/E 4", measures().last().id)
+        parts.addPart(songId, "Left hand", Mode.EDIT)
+        parts.addPart(songId, "Right hand", Mode.EDIT)
+        val state = requireNotNull(detail.load(songId))
+        val left = state.parts.first { it.name == "Left hand" }
+        val right = state.parts.first { it.name == "Right hand" }
+        val leftNotes = listOf(PerformedNote(48, Hand.LEFT))
+        val rightNotes = listOf(PerformedNote(60, Hand.RIGHT))
+        val octaveUp = listOf(PerformedNote(72, Hand.RIGHT))
+        val invertedBass = listOf(PerformedNote(52, Hand.LEFT))
+        val events = state.chords.map { it.eventId }
+        for (index in listOf(0, 2, 3)) {
+            parts.saveVoicing(songId, left.id, events[index], leftNotes, Mode.EDIT)
+            parts.saveVoicing(songId, right.id, events[index], if (index == 3) octaveUp else rightNotes, Mode.EDIT)
+        }
+        parts.saveVoicing(songId, right.id, events[1], rightNotes, Mode.EDIT)
+        parts.saveVoicing(songId, left.id, events[4], invertedBass, Mode.EDIT)
+
+        val section = view(performed = true).sections.single()
+        assertEquals("| C G C C | C/E |", section.loop)
+        assertEquals(emptyList<PerformedChordRow>(), view().sections.single().rows)
+        assertEquals(
+            listOf(
+                PerformedChordRow(
+                    "C",
+                    listOf(
+                        PerformedChordVariant(
+                            leftNotes + rightNotes,
+                            listOf(ChordOccurrence(1, 1), ChordOccurrence(1, 3)),
+                        ),
+                        PerformedChordVariant(leftNotes + octaveUp, listOf(ChordOccurrence(1, 4))),
+                    ),
+                ),
+                PerformedChordRow("G", listOf(PerformedChordVariant(rightNotes, listOf(ChordOccurrence(1, 2))))),
+                PerformedChordRow("C/E", listOf(PerformedChordVariant(invertedBass, listOf(ChordOccurrence(2, 1))))),
+            ),
+            section.rows,
+        )
+    }
 }

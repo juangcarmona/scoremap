@@ -111,6 +111,7 @@ tasks.register("verifyHost") {
                 "library/build/test-results/test/TEST-scoremap.library.LibraryRulesTest.xml" to 10,
                 "library/build/test-results/test/TEST-scoremap.library.LibraryLifecycleTest.xml" to 8,
                 "library/build/test-results/test/TEST-scoremap.library.LibraryServiceTest.xml" to 6,
+                "library/build/test-results/test/TEST-scoremap.library.SetArtworkTest.xml" to 4,
                 "library/build/test-results/test/TEST-scoremap.library.TransferImportTest.xml" to 6,
                 "library/build/test-results/test/TEST-scoremap.library.SheetImportTest.xml" to 4,
                 "library/build/test-results/test/TEST-scoremap.library.FormImportTest.xml" to 3,
@@ -119,7 +120,7 @@ tasks.register("verifyHost") {
                 "library/build/test-results/test/TEST-scoremap.library.SongSheetTest.xml" to 10,
                 "library/build/test-results/test/TEST-scoremap.library.ChordStructureTest.xml" to 5,
                 "library/build/test-results/test/TEST-scoremap.library.ChordCommandsTest.xml" to 10,
-                "library/build/test-results/test/TEST-scoremap.library.PartCommandsTest.xml" to 9,
+                "library/build/test-results/test/TEST-scoremap.library.PartCommandsTest.xml" to 10,
                 "library/build/test-results/test/TEST-scoremap.library.PhraseCommandsTest.xml" to 7,
                 "library/build/test-results/test/TEST-scoremap.library.ArrangementCommandsTest.xml" to 10,
                 "library/build/test-results/test/TEST-scoremap.library.PartsTextTest.xml" to 3,
@@ -128,6 +129,7 @@ tasks.register("verifyHost") {
                 "library/build/test-results/test/TEST-scoremap.library.PartsImportTest.xml" to 3,
                 "library/build/test-results/test/TEST-scoremap.library.PhrasesImportTest.xml" to 3,
                 "exchange/build/test-results/test/TEST-scoremap.exchange.TransferCodecTest.xml" to 6,
+                "exchange/build/test-results/test/TEST-scoremap.exchange.TransferArtworkCodecTest.xml" to 2,
                 "exchange/build/test-results/test/TEST-scoremap.exchange.TransferPdfCodecTest.xml" to 5,
                 "exchange/build/test-results/test/TEST-scoremap.exchange.TransferSheetCodecTest.xml" to 4,
                 "exchange/build/test-results/test/TEST-scoremap.exchange.TransferFormCodecTest.xml" to 5,
@@ -139,14 +141,17 @@ tasks.register("verifyHost") {
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.LibraryScreenModelTest.xml" to 7,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.SetsScreenModelTest.xml" to 6,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.SongDetailModelTest.xml" to 8,
-                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.FormModelTest.xml" to 5,
-                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.PianoEditorModelTest.xml" to 5,
+                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.FormModelTest.xml" to 6,
+                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.PianoEditorModelTest.xml" to 6,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.PartsModelTest.xml" to 5,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.PhraseEditorModelTest.xml" to 6,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.PhrasesModelTest.xml" to 3,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.ArrangementModelTest.xml" to 6,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.StaffTextTest.xml" to 3,
-                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.SheetLayoutTest.xml" to 6,
+                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.SheetLayoutTest.xml" to 7,
+                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.AppSettingsTest.xml" to 2,
+                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.PrincipalKeyTest.xml" to 2,
+                "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.PerformanceLabelsTest.xml" to 2,
                 "feature/library/build/test-results/testDebugUnitTest/TEST-scoremap.feature.library.AttachmentsModelTest.xml" to 6,
                 "build-logic/build/test-results/test/TEST-scoremap.buildlogic.ConventionContractTest.xml" to 5,
                 "build-logic/build/test-results/test/TEST-scoremap.buildlogic.ProjectGraphContractTest.xml" to 5,
@@ -172,7 +177,7 @@ tasks.register("verifyDevice") {
         val reports = fileTree(directory) { include("**/TEST-*.xml") }.files
         // The managed device writes one report for the whole run; the declared classes and their case counts
         // are checked inside it, and the usual inventory checks bind that report to this run.
-        val expectedClasses = mapOf("OfflineRecreationTest" to 1, "RoomLibraryStoreTest" to 11, "RoomMigrationTest" to 2, "LibraryScreenTest" to 4, "SetsAndHistoryTest" to 10, "PdfStorageTest" to 6, "PdfViewerTest" to 3, "NativeDesignJourneyTest" to 1)
+        val expectedClasses = mapOf("OfflineRecreationTest" to 1, "RoomLibraryStoreTest" to 11, "RoomMigrationTest" to 4, "LibraryScreenTest" to 4, "SetsAndHistoryTest" to 10, "PdfStorageTest" to 6, "PdfViewerTest" to 3, "NativeDesignJourneyTest" to 1, "CompactConsoleTest" to 4)
         check(reports.size == 1) { "Expected one managed-device report, found ${reports.map { it.name }}." }
         val report = reports.single()
         val perClass = expectedClasses.mapValues { (name, _) -> Regex("classname=\"[^\"]*\\.$name\"").findAll(report.readText()).count() }

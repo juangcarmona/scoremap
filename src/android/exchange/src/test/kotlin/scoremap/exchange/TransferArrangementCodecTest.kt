@@ -75,7 +75,7 @@ public class TransferArrangementCodecTest {
         }
         assertEquals(
             DecodeOutcome.Rejected(Rejection.UNSUPPORTED_VERSION),
-            TransferCodec.decode(literal.replace("\"version\":7", "\"version\":8")),
+            TransferCodec.decode(literal.replace("\"version\":7", "\"version\":9")),
         )
     }
 

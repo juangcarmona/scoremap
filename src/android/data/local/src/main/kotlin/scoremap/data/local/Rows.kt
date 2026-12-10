@@ -38,6 +38,7 @@ internal data class SectionRow(
     @ColumnInfo(defaultValue = "") val lyrics: String,
     @ColumnInfo(defaultValue = "") val cue: String,
     @ColumnInfo(defaultValue = "") val measures: String,
+    @ColumnInfo(defaultValue = "") val performanceSetup: String = "",
 )
 
 @Entity(tableName = "sets")
@@ -47,6 +48,7 @@ internal data class SetRow(
     val name: String,
     val revision: Long,
     val deleted: Boolean,
+    val artwork: String? = null,
 )
 
 @Entity(tableName = "set_members", primaryKeys = ["setId", "position"])
@@ -77,6 +79,7 @@ internal data class RevisionSectionRow(
     @ColumnInfo(defaultValue = "") val lyrics: String,
     @ColumnInfo(defaultValue = "") val cue: String,
     @ColumnInfo(defaultValue = "") val measures: String,
+    @ColumnInfo(defaultValue = "") val performanceSetup: String = "",
 )
 
 @Entity(tableName = "purged")

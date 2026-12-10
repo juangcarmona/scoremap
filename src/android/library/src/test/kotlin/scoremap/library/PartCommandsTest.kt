@@ -70,6 +70,23 @@ public class PartCommandsTest {
     private fun notes(vararg pairs: Pair<Int, Hand>) = pairs.map { PerformedNote(it.first, it.second) }
 
     @Test
+    public fun aFirstSketchVoicingCreatesThePianoAndSavesTheNotesInOneRevision() {
+        val f = fixture()
+        val songId = f.part.songId
+        val empty = accepted(PartCommands.removePart(f.library, Mode.EDIT, f.part, false))
+        val song = empty.songs.single()
+        val draft = SketchVoicing(null, f.event, notes(54 to Hand.LEFT), song.revision)
+        val saved = accepted(SketchCommands.saveSketchVoicing(empty, Mode.EDIT, songId, draft, ids))
+        val result = saved.songs.single()
+        assertEquals(song.revision + 1, result.revision)
+        assertEquals(listOf(Voicing(f.event, draft.notes)), result.parts.single().voicings)
+        assertEquals(
+            Refusal.STALE_REVISION,
+            refusal(SketchCommands.saveSketchVoicing(saved, Mode.EDIT, songId, draft, ids)),
+        )
+    }
+
+    @Test
     public fun aSongStartsWithNoPartsAndAnyNumberOfPartsIsValid() {
         var library = accepted(LibraryCommands.createSong(Library.empty(), Mode.EDIT, "Song", ids))
         val songId = library.songs.single().id

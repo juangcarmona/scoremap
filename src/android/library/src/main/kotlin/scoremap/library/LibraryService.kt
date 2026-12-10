@@ -28,6 +28,9 @@ public class LibraryService(
 ) {
     public fun current(): StoredLibrary = store.load()
 
+    /** Reads current content for consultation. Mutation and recovery still use the complete snapshot. */
+    public fun readCurrent(): Library = store.readCurrent()
+
     /** The store revision that acknowledged [commandId], if that command was ever committed. */
     public fun acknowledged(commandId: String): Long? = store.acknowledged(commandId)
 

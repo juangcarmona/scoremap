@@ -1,5 +1,6 @@
 package scoremap.feature.library
 
+import scoremap.library.ChordSpec
 import scoremap.library.IdSource
 import scoremap.library.Library
 import scoremap.library.LibraryCommands
@@ -21,6 +22,7 @@ public data class EventItem(
     val lyricIndex: Int?,
     /** True when a part plays a voicing for this chord. */
     val voiced: Boolean = false,
+    val harmony: ChordSpec? = null,
 )
 
 public data class MeasureItem(
@@ -38,6 +40,8 @@ public data class SectionItem(
     /** Empty when no cue was entered. */
     val cue: String = "",
     val measures: List<MeasureItem> = emptyList(),
+    /** Empty when no instrument/setup note was entered. */
+    val performanceSetup: String = "",
 )
 
 /** One retained revision of the song, as listed in its history. */
@@ -70,6 +74,7 @@ public data class SongDetailState(
     val devices: List<DeviceItem> = emptyList(),
     /** Every chord of the song, so a part's voicing can be chosen for it. */
     val chords: List<ChordChoice> = emptyList(),
+    val sheet: SheetView? = null,
 )
 
 /** One song's structure and retained history: rename, add sections and restore any earlier revision. */
@@ -82,24 +87,10 @@ public class SongDetailModel(
     public fun load(
         songId: String,
         notice: Notice? = null,
-    ): SongDetailState? {
-        val library = service.current().library
-        val song = library.songs.firstOrNull { it.id.value == songId } ?: return null
-        val voiced = song.parts.flatMap { p -> p.voicings.map { it.eventId } }.toSet()
-        return SongDetailState(
-            song.id.value,
-            song.name,
-            song.revision,
-            song.sections.map { sectionItem(it, voiced) },
-            RetentionCommands.history(library, song.id).map { RevisionItem(it.number, it.name, it.sections.size) },
-            song.attachments.map { AttachmentItem(it.id.value, it.name, it.pages, it.lastPage, it.sha256) },
-            notice,
-            song.key?.label,
-            partItems(song),
-            deviceItems(song),
-            chordChoices(song),
-        )
-    }
+    ): SongDetailState? = detail(service.current().library, songId, notice, withSheet = false)
+
+    internal fun loadCurrent(songId: String): SongDetailState? =
+        detail(service.readCurrent(), songId, notice = null, withSheet = true)
 
     /** Empty text clears the key; text that is not a key is refused without changing the song. */
     public fun setKey(
@@ -130,6 +121,16 @@ public class SongDetailModel(
     ): SongDetailState? =
         run(songId, Notice.SHEET_SAVED) { SheetCommands.setCue(it, mode, SongId(songId), SectionId(sectionId), text) }
 
+    public fun setPerformanceSetup(
+        songId: String,
+        sectionId: String,
+        text: String,
+        mode: Mode,
+    ): SongDetailState? =
+        run(songId, Notice.SHEET_SAVED) {
+            SheetCommands.setPerformanceSetup(it, mode, SongId(songId), SectionId(sectionId), text)
+        }
+
     public fun rename(
         songId: String,
         name: String,
@@ -153,14 +154,38 @@ public class SongDetailModel(
             RetentionCommands.restoreRevision(it, mode, SongId(songId), number, revision(it, songId))
         }
 
-    private fun revision(
-        library: Library,
-        songId: String,
-    ): Long = library.songs.firstOrNull { it.id.value == songId }?.revision ?: 0
-
     private fun run(
         songId: String,
         success: Notice,
         command: (Library) -> Outcome<Library>,
     ): SongDetailState? = load(songId, resultNotice(service.execute(commandIds.next(), command), success))
+}
+
+private fun revision(
+    library: Library,
+    songId: String,
+): Long = library.songs.firstOrNull { it.id.value == songId }?.revision ?: 0
+
+private fun detail(
+    library: Library,
+    songId: String,
+    notice: Notice?,
+    withSheet: Boolean,
+): SongDetailState? {
+    val song = library.songs.firstOrNull { it.id.value == songId } ?: return null
+    val voiced = song.parts.flatMap { p -> p.voicings.map { it.eventId } }.toSet()
+    return SongDetailState(
+        song.id.value,
+        song.name,
+        song.revision,
+        song.sections.map { sectionItem(it, voiced) },
+        RetentionCommands.history(library, song.id).map { RevisionItem(it.number, it.name, it.sections.size) },
+        song.attachments.map { AttachmentItem(it.id.value, it.name, it.pages, it.lastPage, it.sha256) },
+        notice,
+        song.key?.label,
+        partItems(song),
+        deviceItems(song),
+        chordChoices(song),
+        if (withSheet) SheetLayout.of(song, showPerformed = true) else null,
+    )
 }

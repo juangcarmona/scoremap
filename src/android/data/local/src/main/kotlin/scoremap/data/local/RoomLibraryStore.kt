@@ -48,8 +48,15 @@ public class RoomLibraryStore internal constructor(
                             context,
                             LibraryDatabase::class.java,
                             name,
-                        ).addMigrations(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6)
-                        .build(),
+                        ).addMigrations(
+                            Migration1To2,
+                            Migration2To3,
+                            Migration3To4,
+                            Migration4To5,
+                            Migration5To6,
+                            Migration6To7,
+                            Migration7To8,
+                        ).build(),
                     beforeCommit,
                 )
             }
@@ -60,6 +67,9 @@ public class RoomLibraryStore internal constructor(
     public fun close(): Unit = database.close()
 
     override fun load(): StoredLibrary = StoredLibrary(LibraryRows.read(daos.reads), daos.meta.revision() ?: 0)
+
+    override fun readCurrent(): Library =
+        database.runInTransaction<Library> { LibraryRows.read(daos.reads, includeHistory = false) }
 
     override fun acknowledged(commandId: String): Long? = daos.meta.receipt(commandId)
 
@@ -147,6 +157,7 @@ internal object LibraryRows {
                         s.lyrics,
                         s.cue,
                         MeasuresText.encode(s.measures),
+                        s.performanceSetup,
                     )
                 }
             },
@@ -170,7 +181,7 @@ internal object LibraryRows {
                 index,
                 (set, deleted),
                 ->
-                SetRow(set.id.value, index, set.name, set.revision, deleted)
+                SetRow(set.id.value, index, set.name, set.revision, deleted, set.artwork)
             },
         )
         dao.insertMembers(
@@ -213,6 +224,7 @@ internal object LibraryRows {
                         s.lyrics,
                         s.cue,
                         MeasuresText.encode(s.measures),
+                        s.performanceSetup,
                     )
                 }
             },
@@ -230,7 +242,10 @@ internal object LibraryRows {
         dao.clearPurged()
     }
 
-    fun read(dao: ReadDao): Library {
+    fun read(
+        dao: ReadDao,
+        includeHistory: Boolean = true,
+    ): Library {
         val sections = dao.sections().groupBy { it.songId }
         val attachments = dao.attachments().groupBy { it.songId }
         val songRows = dao.songs()
@@ -240,7 +255,15 @@ internal object LibraryRows {
                 SongId(row.id),
                 row.name,
                 sections[row.id].orEmpty().map {
-                    Section(SectionId(it.id), it.name, it.repeats, it.lyrics, it.cue, MeasuresText.decode(it.measures))
+                    Section(
+                        SectionId(it.id),
+                        it.name,
+                        it.repeats,
+                        it.lyrics,
+                        it.cue,
+                        MeasuresText.decode(it.measures),
+                        it.performanceSetup,
+                    )
                 },
                 row.revision,
                 attachments[row.id].orEmpty().map {
@@ -255,31 +278,13 @@ internal object LibraryRows {
         val setRows = dao.sets()
 
         fun set(row: SetRow) =
-            MusicSet(SetId(row.id), row.name, members[row.id].orEmpty().map { SongId(it.songId) }, row.revision)
-        val revisionSections = dao.revisionSections().groupBy { it.songId to it.number }
-        val histories =
-            dao.revisions().groupBy { SongId(it.songId) }.mapValues { (_, rows) ->
-                rows.map { r ->
-                    SongRevision(
-                        r.number,
-                        r.name,
-                        revisionSections[r.songId to r.number].orEmpty().map {
-                            Section(
-                                SectionId(it.id),
-                                it.name,
-                                it.repeats,
-                                it.lyrics,
-                                it.cue,
-                                MeasuresText.decode(it.measures),
-                            )
-                        },
-                        SongKey.parse(r.songKey),
-                        PartsText.decode(r.parts),
-                        ArrangementText.decode(r.arrangement).first,
-                        ArrangementText.decode(r.arrangement).second,
-                    )
-                }
-            }
+            MusicSet(
+                SetId(row.id),
+                row.name,
+                members[row.id].orEmpty().map { SongId(it.songId) },
+                row.revision,
+                row.artwork,
+            )
         return Library.restore(
             DurableState(
                 songs = songRows.filterNot { it.deleted }.map(::song),
@@ -287,8 +292,35 @@ internal object LibraryRows {
                 deletedSongs = songRows.filter { it.deleted }.map(::song),
                 deletedSets = setRows.filter { it.deleted }.map(::set),
                 purged = dao.purged().toSet(),
-                histories = histories,
+                histories = if (includeHistory) readHistories(dao) else emptyMap(),
             ),
         )
+    }
+
+    private fun readHistories(dao: ReadDao): Map<SongId, List<SongRevision>> {
+        val revisionSections = dao.revisionSections().groupBy { it.songId to it.number }
+        return dao.revisions().groupBy { SongId(it.songId) }.mapValues { (_, rows) ->
+            rows.map { r ->
+                SongRevision(
+                    r.number,
+                    r.name,
+                    revisionSections[r.songId to r.number].orEmpty().map {
+                        Section(
+                            SectionId(it.id),
+                            it.name,
+                            it.repeats,
+                            it.lyrics,
+                            it.cue,
+                            MeasuresText.decode(it.measures),
+                            it.performanceSetup,
+                        )
+                    },
+                    SongKey.parse(r.songKey),
+                    PartsText.decode(r.parts),
+                    ArrangementText.decode(r.arrangement).first,
+                    ArrangementText.decode(r.arrangement).second,
+                )
+            }
+        }
     }
 }

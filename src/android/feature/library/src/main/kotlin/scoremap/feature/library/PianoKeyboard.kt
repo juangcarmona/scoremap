@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,56 +27,119 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import scoremap.library.Hand
+import scoremap.music.KeySignature
 import scoremap.music.Piano
+import kotlin.math.roundToInt
 
 private val WhiteWidth = 64.dp
 private val BlackWidth = 48.dp
 private val WhiteHeight = 170.dp
 private val BlackHeight = 105.dp
-private val Outline = Color.DarkGray
-private val BlackSurface = Color.Black
+private const val HEX_RADIX = 16
+private const val MIDDLE_C = 60
+private const val CONSULTATION_WHITE_KEYS = 35
 
-/** `#rrggbb` text from the approved palette as a color. */
+private data class KeyGeometry(
+    val x: Dp,
+    val width: Dp,
+    val height: Dp,
+)
+
+private data class PianoGeometry(
+    val white: Dp,
+    val black: Dp,
+    val height: Dp,
+    val blackHeight: Dp,
+)
+
+internal data class PianoPresentation(
+    val keySignature: KeySignature?,
+    val compact: Boolean = false,
+    val centerMidi: Int? = null,
+)
+
 internal fun paletteColor(hex: String): Color = Color(("ff" + hex.removePrefix("#")).toLong(HEX_RADIX).toInt())
 
-private const val HEX_RADIX = 16
-
-/** Enlarged editable keys retain 48dp black-key targets and the selected octave color. */
 @Composable
 internal fun PianoKeyboard(
     keys: List<KeyView>,
-    compact: Boolean = false,
+    modifier: Modifier = Modifier,
+    presentation: PianoPresentation? = null,
+    onKey: ((Int) -> Unit)?,
+) {
+    val compact = presentation?.compact == true
+    val centerMidi = presentation?.centerMidi
+    val whites = keys.filterNot { it.black }
+    if (whites.isEmpty()) return
+    val density = LocalDensity.current
+    val scale = density.fontScale.coerceAtLeast(1f)
+    val scroll = rememberScrollState()
+    val settings = LocalAppSettings.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val visible = minOf(whites.size, CONSULTATION_WHITE_KEYS, settings.keyboardLength.whiteKeys)
+        val width = if (compact) (maxWidth / visible).coerceAtLeast(24.dp * scale) else WhiteWidth * scale
+        val geometry =
+            PianoGeometry(
+                width,
+                width * (BlackWidth / WhiteWidth),
+                if (compact) 60.dp * scale else WhiteHeight * scale,
+                if (compact) 32.dp * scale else BlackHeight * scale,
+            )
+        val maximum = (width * whites.size - maxWidth).coerceAtLeast(0.dp)
+        val center = centerMidi?.let { midi -> whites.indexOfFirst { it.midi >= midi }.takeIf { it >= 0 } }
+        LaunchedEffect(centerMidi, maxWidth, width) {
+            val target = center?.let { (width * it - maxWidth / 2).coerceIn(0.dp, maximum) } ?: 0.dp
+            scroll.scrollTo(with(density) { target.toPx().roundToInt() })
+        }
+        Box(Modifier.horizontalScroll(scroll)) { PianoKeys(keys, geometry, compact, presentation?.keySignature, onKey) }
+    }
+}
+
+@Composable
+private fun PianoKeys(
+    keys: List<KeyView>,
+    geometry: PianoGeometry,
+    compact: Boolean,
+    keySignature: KeySignature?,
     onKey: ((Int) -> Unit)?,
 ) {
     val whites = keys.filterNot { it.black }
-    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val whiteWidth = if (compact) (maxWidth / whites.size).coerceAtLeast(WhiteWidth * scale) else WhiteWidth * scale
-        val blackWidth = whiteWidth * (BlackWidth / WhiteWidth)
-        Box(Modifier.horizontalScroll(rememberScrollState())) {
-            Box(Modifier.width(whiteWidth * whites.size).height(if (compact) 120.dp * scale else WhiteHeight * scale)) {
-                whites.forEachIndexed { index, key ->
-                    KeySurface(
-                        key,
-                        whiteWidth * index,
-                        whiteWidth,
-                        if (compact) 120.dp * scale else WhiteHeight * scale,
-                        onKey,
-                    )
-                }
-                keys.forEachIndexed { position, key ->
-                    if (key.black) {
-                        val whitesBefore = keys.take(position).count { !it.black }
-                        KeySurface(
-                            key,
-                            whiteWidth * whitesBefore - blackWidth / 2,
-                            blackWidth,
-                            if (compact) 72.dp * scale else BlackHeight * scale,
-                            onKey,
-                        )
-                    }
-                }
+    Box(Modifier.width(geometry.white * whites.size).height(geometry.height)) {
+        whites.forEachIndexed { index, key ->
+            KeySurface(
+                key,
+                KeyGeometry(geometry.white * index, geometry.white, geometry.height),
+                onKey,
+                compact,
+                keySignature,
+            )
+        }
+        keys.forEachIndexed { position, key ->
+            if (key.black) {
+                val before = keys.take(position).count { !it.black }
+                KeySurface(
+                    key,
+                    KeyGeometry(
+                        geometry.white * before - geometry.black / 2,
+                        geometry.black,
+                        geometry.blackHeight,
+                    ),
+                    onKey,
+                    compact,
+                    keySignature,
+                )
             }
+        }
+        val middle = whites.indexOfFirst { it.midi == MIDDLE_C }
+        if (compact && LocalAppSettings.current.markMiddleC && middle >= 0) {
+            Box(
+                Modifier
+                    .offset(x = geometry.white * middle)
+                    .width(2.dp)
+                    .height(geometry.height)
+                    .background(MaterialTheme.colorScheme.error)
+                    .semantics { contentDescription = "Middle C boundary" },
+            )
         }
     }
 }
@@ -82,57 +147,103 @@ internal fun PianoKeyboard(
 @Composable
 private fun KeySurface(
     key: KeyView,
-    x: Dp,
-    width: Dp,
-    height: Dp,
+    geometry: KeyGeometry,
     onKey: ((Int) -> Unit)?,
+    compact: Boolean,
+    keySignature: KeySignature?,
 ) {
-    val fill = key.color?.let(::paletteColor) ?: if (key.black) BlackSurface else Color.White
+    val settings = LocalAppSettings.current
     val hand = key.hand?.let { if (it == Hand.LEFT) "left hand" else "right hand" }
+    val spoken = displayNoteLabel(key.midi, settings.notation, keySignature = keySignature)
     Box(
         Modifier
-            .offset(x = x)
-            .width(width)
-            .height(height)
-            .background(fill)
-            .border(1.dp, Outline)
+            .offset(x = geometry.x)
+            .width(geometry.width)
+            .height(geometry.height)
+            .background(keyFill(key, settings))
+            .border(1.dp, Color.DarkGray)
             .then(if (onKey != null) Modifier.clickable { onKey(key.midi) } else Modifier)
             .semantics {
                 selected = key.color != null
-                contentDescription = "${key.label} key" + (hand?.let { ", $it" } ?: "")
+                contentDescription = "$spoken key" + (hand?.let { ", $it" } ?: "")
             },
         contentAlignment = Alignment.BottomCenter,
     ) {
-        Text(
-            key.label + (key.hand?.let { "\n" + if (it == Hand.LEFT) "L" else "R" } ?: ""),
-            color = if (key.black) Color.White else Color.Black,
-        )
+        val label =
+            when {
+                !compact -> {
+                    spoken
+                }
+
+                key.color == null -> {
+                    ""
+                }
+
+                else -> {
+                    displayNoteLabel(
+                        key.midi,
+                        settings.notation,
+                        includeOctave = false,
+                        keySignature = keySignature,
+                    ).replace(" / ", "\n")
+                }
+            }
+        if (label.isNotEmpty()) {
+            Text(
+                label,
+                color = keyForeground(key, settings),
+                style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
 }
+
+@Composable
+private fun keyForeground(
+    key: KeyView,
+    settings: AppSettings,
+): Color =
+    when {
+        key.color != null && !settings.octaveColors -> MaterialTheme.colorScheme.onPrimaryContainer
+        key.black && key.color == null -> Color.White
+        else -> Color.Black
+    }
+
+@Composable
+private fun keyFill(
+    key: KeyView,
+    settings: AppSettings,
+): Color =
+    when {
+        key.color != null && settings.octaveColors -> paletteColor(key.color)
+        key.color != null -> MaterialTheme.colorScheme.primaryContainer
+        key.black -> Color.Black
+        else -> Color.White
+    }
 
 private const val RANGE_STEP_WHITE_KEYS = 7
 
 @Composable
 internal fun PianoRangeControls(
     piano: PianoEditorModel,
-    changed: () -> Unit,
+    showEnds: Boolean = true,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ActionButton("Lowest", "Show the lowest keys") {
-            piano.jumpTo(Piano.range.lower)
-            changed()
+        if (showEnds) {
+            ActionButton("Lowest", "Show the lowest keys") {
+                piano.jumpTo(Piano.range.lower)
+            }
         }
         ActionButton("Lower", "Move the keyboard down") {
             piano.shift(-RANGE_STEP_WHITE_KEYS)
-            changed()
         }
         ActionButton("Higher", "Move the keyboard up") {
             piano.shift(RANGE_STEP_WHITE_KEYS)
-            changed()
         }
-        ActionButton("Highest", "Show the highest keys") {
-            piano.jumpTo(Piano.range.upper)
-            changed()
+        if (showEnds) {
+            ActionButton("Highest", "Show the highest keys") {
+                piano.jumpTo(Piano.range.upper)
+            }
         }
     }
 }

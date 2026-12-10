@@ -63,6 +63,7 @@ public data class GraphSection(
     val lyrics: String = "",
     val cue: String = "",
     val measures: List<GraphMeasure> = emptyList(),
+    val performanceSetup: String = "",
 )
 
 /** PDF bytes with content equality, so packages can be compared value by value. */
@@ -98,6 +99,7 @@ public data class GraphSong(
 public data class GraphSet(
     val name: String,
     val songKeys: List<String>,
+    val artwork: String? = null,
 )
 
 /** The complete, identity-free content of one song or one ordered set with all of its songs. */
@@ -115,7 +117,7 @@ public data class TransferGraph(
             val byId = library.songs.associateBy { it.id }
             return TransferGraph(
                 set.songIds.map { graphSong(byId.getValue(it)) },
-                GraphSet(set.name, set.songIds.map { it.value }),
+                GraphSet(set.name, set.songIds.map { it.value }, set.artwork),
             )
         }
 
@@ -136,6 +138,7 @@ public data class TransferGraph(
                         it.lyrics,
                         it.cue,
                         it.measures.map(::graphMeasure),
+                        it.performanceSetup,
                     )
                 },
                 songKey = song.key?.label,

@@ -105,36 +105,31 @@ public object PartCommands {
         eventId: EventId,
         notes: List<PerformedNote>,
     ): Outcome<Library> =
-        SongEdit.run(library, mode, ref.songId) { song ->
-            when {
-                song.parts.none { it.id == ref.partId } -> {
-                    refuse(Refusal.UNKNOWN_PART)
-                }
+        SongEdit.run(library, mode, ref.songId) { song -> setVoicing(song, ref.partId, eventId, notes) }
 
-                song.sections.none { s -> s.measures.any { m -> m.events.any { it.id == eventId } } } -> {
-                    refuse(Refusal.UNKNOWN_EVENT)
-                }
+    internal fun setVoicing(
+        song: Song,
+        partId: PartId,
+        eventId: EventId,
+        notes: List<PerformedNote>,
+    ): Outcome<Song> =
+        when {
+            song.parts.none { it.id == partId } -> {
+                refuse(Refusal.UNKNOWN_PART)
+            }
 
-                notes.any { it.midi !in LOWEST_PITCH..HIGHEST_PITCH } -> {
-                    refuse(Refusal.INVALID_PITCH)
-                }
+            !hasEvent(song, eventId) -> {
+                refuse(Refusal.UNKNOWN_EVENT)
+            }
 
-                else -> {
-                    accept(
-                        song.copy(
-                            parts =
-                                song.parts.map {
-                                    if (it.id ==
-                                        ref.partId
-                                    ) {
-                                        voiced(it, eventId, notes)
-                                    } else {
-                                        it
-                                    }
-                                },
-                        ),
-                    )
-                }
+            notes.any { it.midi !in LOWEST_PITCH..HIGHEST_PITCH } -> {
+                refuse(Refusal.INVALID_PITCH)
+            }
+
+            else -> {
+                accept(
+                    song.copy(parts = song.parts.map { if (it.id == partId) voiced(it, eventId, notes) else it }),
+                )
             }
         }
 
@@ -142,6 +137,12 @@ public object PartCommands {
         song: Song,
         part: Part,
     ): Boolean = part.voicings.isNotEmpty() || part.phrases.isNotEmpty() || song.bindings.any { it.partId == part.id }
+
+    internal fun hasEvent(
+        song: Song,
+        eventId: EventId,
+    ): Boolean =
+        song.sections.any { section -> section.measures.any { measure -> measure.events.any { it.id == eventId } } }
 
     private fun voiced(
         part: Part,

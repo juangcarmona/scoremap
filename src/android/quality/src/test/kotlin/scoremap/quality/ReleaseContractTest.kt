@@ -78,7 +78,7 @@ public class ReleaseContractTest {
             const hosted = gradleInvocation(false, '/fixture-cache');
             assert.equal(hosted.program, './gradlew');
             assert.equal(hosted.args.filter(value => value === '--max-workers=2').length, 1);
-            assert.ok(hosted.args.includes('-Duser.home=/fixture-cache/user-home'));
+            assert.ok(hosted.args.includes('-Duser.home=' + path.join('/fixture-cache', 'user-home')));
             assert.ok(hosted.args.includes('-Pandroid.builder.sdkDownload=false'));
             assert.equal(hosted.args.at(-1), 'verifyHost');
 
@@ -94,16 +94,17 @@ public class ReleaseContractTest {
                 assert.throws(() => verifyLocalCatalogLock(fixture), /cannot contain module dependencies or additional state/);
               }
               rmSync(lock);
-              symlinkSync(path.join(fixture, 'absent'), lock);
+              symlinkSync(path.join(fixture, 'absent'), lock, process.platform === 'win32' ? 'junction' : 'file');
               assert.throws(() => verifyLocalCatalogLock(fixture), /must be a regular file/);
             } finally {
               rmSync(fixture, { recursive: true, force: true });
             }
 
             """.trimIndent() + "\n\n" + formatterOwnershipFixture
-        val builder = ProcessBuilder("node", "--input-type=module", "-e", script).redirectErrorStream(true)
+        val builder = ProcessBuilder("node", "--input-type=module").redirectErrorStream(true)
         builder.environment()["SCOREMAP_ADAPTER_TEST_FILE"] = root.resolve("scripts/verify-android.mjs").absolutePath
         val process = builder.start()
+        process.outputStream.bufferedWriter().use { it.write(script) }
         val completed = process.waitFor(10, TimeUnit.SECONDS)
         if (!completed) process.destroyForcibly()
         assertTrue("Adapter selection check must complete within ten seconds", completed)

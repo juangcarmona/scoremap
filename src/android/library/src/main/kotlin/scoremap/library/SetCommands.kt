@@ -2,6 +2,30 @@ package scoremap.library
 
 /** Ordered sets and their recoverable deletion, restore and purge; membership only ever names active songs. */
 public object SetCommands {
+    public fun updateDetails(
+        library: Library,
+        mode: Mode,
+        setId: SetId,
+        expectedRevision: Long,
+        details: SetDetails,
+    ): Outcome<Library> =
+        guarded(mode) {
+            val set = library.sets.firstOrNull { it.id == setId } ?: return@guarded refused(Refusal.UNKNOWN_SET)
+            if (set.revision != expectedRevision) return@guarded refused(Refusal.STALE_REVISION)
+            if (details.name.isBlank()) return@guarded refused(Refusal.INVALID_NAME)
+            if (!SetArtwork.valid(details.artwork)) return@guarded refused(Refusal.INVALID_IMAGE)
+            accepted(
+                updateSet(
+                    library,
+                    set.copy(
+                        name = details.name.trim(),
+                        artwork = details.artwork,
+                        revision = set.revision + 1,
+                    ),
+                ),
+            )
+        }
+
     public fun createSet(
         library: Library,
         mode: Mode,

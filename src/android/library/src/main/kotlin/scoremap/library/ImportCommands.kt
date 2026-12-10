@@ -25,7 +25,14 @@ public object ImportCommands {
                     .zip(songs.map { it.id })
                     .toMap()
             val set =
-                graph.set?.let { MusicSet(SetId(next()), it.name.trim(), it.songKeys.map(keyToId::getValue)) }
+                graph.set?.let {
+                    MusicSet(
+                        SetId(next()),
+                        it.name.trim(),
+                        it.songKeys.map(keyToId::getValue),
+                        artwork = it.artwork,
+                    )
+                }
             when {
                 fresh.any { it in library.purged } -> refused(Refusal.PURGED)
 
@@ -110,6 +117,7 @@ public object ImportCommands {
             SheetCommands.normalised(source.lyrics),
             SheetCommands.normalised(source.cue),
             source.measures.map { measure(it, next) },
+            SheetCommands.normalised(source.performanceSetup),
         )
 
     private fun sheetRefusal(song: GraphSong): Refusal? =
@@ -118,7 +126,8 @@ public object ImportCommands {
 
             song.sections.any {
                 SheetCommands.normalised(it.lyrics).length > SheetCommands.MAX_LYRICS ||
-                    SheetCommands.normalised(it.cue).length > SheetCommands.MAX_CUE
+                    SheetCommands.normalised(it.cue).length > SheetCommands.MAX_CUE ||
+                    SheetCommands.normalised(it.performanceSetup).length > SheetCommands.MAX_PERFORMANCE_SETUP
             } -> Refusal.TEXT_TOO_LONG
 
             else -> song.sections.firstNotNullOfOrNull { FormRules.refusal(it) } ?: PartRules.refusal(song)
@@ -156,6 +165,10 @@ public object ImportCommands {
                 } +
                 listOfNotNull(graph.set?.name)
         return when {
+            !SetArtwork.valid(graph.set?.artwork) -> {
+                Refusal.INVALID_IMAGE
+            }
+
             names.any { it.isBlank() } -> {
                 Refusal.INVALID_NAME
             }

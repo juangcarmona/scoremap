@@ -83,10 +83,12 @@ internal fun sectionItem(
                         it.duration.toString(),
                         it.lyricIndex,
                         it.id in voiced,
+                        it.chord,
                     )
                 },
             )
         },
+        section.performanceSetup,
     )
 
 internal fun chordChoices(song: Song): List<ChordChoice> =

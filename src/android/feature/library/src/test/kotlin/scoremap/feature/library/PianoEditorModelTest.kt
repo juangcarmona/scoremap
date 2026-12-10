@@ -4,10 +4,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import scoremap.library.ChordSpec
 import scoremap.library.Hand
 import scoremap.library.PerformedNote
 
 public class PianoEditorModelTest {
+    @Test
+    public fun aSketchSuggestionPlaysTheExplicitBassAndDerivesAlteredTones() {
+        val chord = ChordSpec("A#", "dominant-seventh", listOf("b9"), bass = "G#")
+        val notes = sketchAccompaniment(chord)
+        assertEquals(setOf(PerformedNote(44, Hand.LEFT)), notes.filter { it.hand == Hand.LEFT }.toSet())
+        assertEquals(setOf(62, 65, 68, 70, 71), notes.filter { it.hand == Hand.RIGHT }.map { it.midi }.toSet())
+    }
+
     @Test
     public fun startsOnMiddleCWithNothingSelectedAndShowsWholeWhiteKeyPages() {
         val piano = PianoEditorModel()
@@ -18,18 +27,18 @@ public class PianoEditorModelTest {
     }
 
     @Test
-    public fun selectingKeysRemembersTheHandAndTogglesPerHand() {
-        val piano = PianoEditorModel()
-        piano.toggle(64)
+    public fun touchingAPlayedKeyClearsBothHandsAndAddingUsesTheChosenHand() {
+        val piano = PianoEditorModel(listOf(PerformedNote(64, Hand.LEFT), PerformedNote(64, Hand.RIGHT)))
         piano.chooseHand(Hand.LEFT)
         piano.toggle(48)
         piano.toggle(64)
+        assertEquals(listOf(PerformedNote(48, Hand.LEFT)), piano.selected)
+        piano.chooseHand(Hand.RIGHT)
+        piano.toggle(64)
         assertEquals(
-            listOf(PerformedNote(48, Hand.LEFT), PerformedNote(64, Hand.LEFT), PerformedNote(64, Hand.RIGHT)),
+            listOf(PerformedNote(48, Hand.LEFT), PerformedNote(64, Hand.RIGHT)),
             piano.selected,
         )
-        piano.toggle(64)
-        assertEquals(listOf(PerformedNote(48, Hand.LEFT), PerformedNote(64, Hand.RIGHT)), piano.selected)
     }
 
     @Test
@@ -69,5 +78,9 @@ public class PianoEditorModelTest {
         piano.toggle(108)
         assertEquals(listOf(PerformedNote(21, Hand.RIGHT), PerformedNote(108, Hand.LEFT)), piano.selected)
         assertEquals(emptyList<String>(), PianoEditorModel(piano.selected, 52).hidden)
+        val preview = sketchPianoWindow(setOf(0, 21, 108, 127))
+        assertEquals(21, preview.lowest)
+        assertEquals(108, preview.highest)
+        assertEquals(listOf(0, 127), preview.hidden(listOf(0, 21, 108, 127)))
     }
 }

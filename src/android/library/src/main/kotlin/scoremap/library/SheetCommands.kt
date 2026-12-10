@@ -7,6 +7,7 @@ package scoremap.library
 public object SheetCommands {
     public const val MAX_LYRICS: Int = 4000
     public const val MAX_CUE: Int = 200
+    public const val MAX_PERFORMANCE_SETUP: Int = 200
 
     public fun setKey(
         library: Library,
@@ -40,6 +41,21 @@ public object SheetCommands {
         text: String,
     ): Outcome<Library> =
         setText(library, mode, TextEdit(songId, sectionId, text, MAX_CUE, false) { s, value -> s.copy(cue = value) })
+
+    public fun setPerformanceSetup(
+        library: Library,
+        mode: Mode,
+        songId: SongId,
+        sectionId: SectionId,
+        text: String,
+    ): Outcome<Library> =
+        setText(
+            library,
+            mode,
+            TextEdit(songId, sectionId, text, MAX_PERFORMANCE_SETUP, false) { s, value ->
+                s.copy(performanceSetup = value)
+            },
+        )
 
     private class TextEdit(
         val songId: SongId,

@@ -4,7 +4,7 @@ Use the project-pinned [Impeccable skill](../../.agents/skills/impeccable/SKILL.
 
 ## Current direction
 
-The owner selected a clear, functional interface. The first consultation pass uses a light surface, a narrower library rail and quieter section and chord containers. Treat it as a starting point for review, not acceptance of the whole application redesign.
+The owner selected a clear, functional interface. The current native direction is the [compact console](native-compact-console.md), accepted on 2026-12-07: smaller control faces, selected button states, a narrower library rail and quieter section and chord containers. Its physical-tablet evidence is distinct from the earlier browser proposal and does not establish acceptance on every device class.
 
 ## Owner-selected performance sketch
 

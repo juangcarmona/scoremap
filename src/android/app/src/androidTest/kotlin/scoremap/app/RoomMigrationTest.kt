@@ -2,6 +2,8 @@ package scoremap.app
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.graphics.Bitmap
+import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -14,12 +16,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import scoremap.data.local.RoomLibraryStore
+import scoremap.library.LibraryService
+import scoremap.library.Mode
 import scoremap.library.RetentionCommands
 import scoremap.library.Section
 import scoremap.library.SectionId
+import scoremap.library.ServiceResult
+import scoremap.library.SetCommands
+import scoremap.library.SetDetails
 import scoremap.library.SongId
 import scoremap.library.SongKey
 import scoremap.music.SpelledNote
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 
@@ -35,7 +43,61 @@ public class RoomMigrationTest {
     @After
     public fun removeOnlyOwnedMigrationFiles() {
         runCatching { store?.close() }
-        listOf(databaseName, recoveryName).forEach { context.deleteDatabase(it) }
+        listOf(databaseName, recoveryName, "$databaseName.recovery-v7").forEach { context.deleteDatabase(it) }
+    }
+
+    @Test
+    public fun aNewerSchemaIsRefusedWithoutModifyingItsFile() {
+        createVersionFiveDatabase(halfwayFailure = false)
+        val file = context.getDatabasePath(databaseName)
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { it.version = 99 }
+        val before = file.readBytes()
+        val failure = runCatching { RoomLibraryStore.open(context, databaseName) }.exceptionOrNull()
+        assertTrue(failure is IllegalStateException)
+        assertEquals(99, databaseVersion(file))
+        assertTrue(before.contentEquals(file.readBytes()))
+    }
+
+    @Test
+    public fun versionSevenUpgradePreservesSetAndPersistsImageAcrossReopen() {
+        createVersionFiveDatabase(halfwayFailure = false)
+        SQLiteDatabase
+            .openDatabase(
+                context.getDatabasePath(databaseName).path,
+                null,
+                SQLiteDatabase.OPEN_READWRITE,
+            ).use { db ->
+                listOf("songs", "revisions").forEach {
+                    db.execSQL("ALTER TABLE `$it` ADD COLUMN `arrangement` TEXT NOT NULL DEFAULT ''")
+                }
+                listOf("sections", "revision_sections").forEach {
+                    db.execSQL("ALTER TABLE `$it` ADD COLUMN `performanceSetup` TEXT NOT NULL DEFAULT ''")
+                }
+                db.version = 7
+            }
+        store = RoomLibraryStore.open(context, databaseName)
+        val service = LibraryService(store!!)
+        val before = service.current().library
+        val set = before.sets.single()
+        assertEquals(null, set.artwork)
+        val bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val png = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        bitmap.recycle()
+        val image = Base64.encodeToString(png, Base64.NO_WRAP)
+        val result =
+            service.execute("set-image") {
+                SetCommands.updateDetails(it, Mode.EDIT, set.id, set.revision, SetDetails(set.name, image))
+            }
+        assertTrue(result is ServiceResult.Acknowledged)
+        store!!.close()
+        store = RoomLibraryStore.open(context, databaseName)
+        val reopened = store!!.load().library
+        assertEquals(image, reopened.sets.single().artwork)
+        assertEquals(set.songIds, reopened.sets.single().songIds)
+        assertEquals(before.songs, reopened.songs)
+        val backup = context.getDatabasePath("$databaseName.recovery-v7")
+        assertEquals(7, databaseVersion(backup))
+        assertEquals("Set A", rowValue(backup, "sets", "name"))
     }
 
     @Test

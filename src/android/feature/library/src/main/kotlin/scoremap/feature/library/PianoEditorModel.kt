@@ -1,5 +1,8 @@
 package scoremap.feature.library
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import scoremap.library.Hand
 import scoremap.library.PerformedNote
 import scoremap.music.OctavePalette
@@ -26,14 +29,15 @@ public class PianoEditorModel(
     initial: List<PerformedNote> = emptyList(),
     whiteKeys: Int = DEFAULT_WHITE_KEYS,
 ) {
-    public var window: PianoWindow =
-        PianoWindow(Piano.whiteKeys.first().midi, whiteKeys).centeredOn(initial.minOfOrNull { it.midi } ?: MIDDLE_C)
+    public var window: PianoWindow by mutableStateOf(
+        PianoWindow(Piano.whiteKeys.first().midi, whiteKeys).centeredOn(initial.minOfOrNull { it.midi } ?: MIDDLE_C),
+    )
         private set
 
-    public var hand: Hand = Hand.RIGHT
+    public var hand: Hand by mutableStateOf(Hand.RIGHT)
         private set
 
-    private var notes: List<PerformedNote> = initial
+    private var notes: List<PerformedNote> by mutableStateOf(initial)
 
     public val selected: List<PerformedNote> get() = notes.sortedWith(compareBy({ it.midi }, { it.hand }))
 
@@ -44,10 +48,10 @@ public class PianoEditorModel(
         this.hand = hand
     }
 
-    /** Selects the pitch for the current hand, or removes it when that hand already plays it. */
+    /** A played key is cleared with one touch. The chosen hand applies when adding a pitch. */
     public fun toggle(midi: Int) {
         val note = PerformedNote(midi, hand)
-        notes = if (note in notes) notes - note else notes + note
+        notes = if (notes.any { it.midi == midi }) notes.filterNot { it.midi == midi } else notes + note
     }
 
     public fun shift(whiteKeys: Int) {

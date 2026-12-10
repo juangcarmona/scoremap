@@ -2,16 +2,23 @@ package scoremap.app
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,8 +64,23 @@ public class PdfViewerTest {
         waitForText("Score (3 pages)")
         click("View Score")
         waitForText("Score: page 1 of 3")
-        click("Next page")
-        waitForText("Score: page 2 of 3")
+        compose.waitForDescription("Page 1 of 3")
+        val firstPage = compose.onNodeWithContentDescription("Page 1 of 3")
+        click("Zoom in")
+        firstPage.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "150%"))
+        firstPage.performTouchInput { swipeLeft() }
+        firstPage.assertIsDisplayed()
+        click("Fit page")
+        firstPage.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Fit page"))
+        firstPage.performTouchInput {
+            val near = Offset(width * 0.1f, 0f)
+            val far = near * 2f
+            pinch(center - near, center - far, center + near, center + far)
+        }
+        firstPage.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "200%"))
+        click("Fit page")
+        firstPage.performTouchInput { swipeLeft() }
+        compose.waitForDescription("Page 2 of 3")
         compose.onNodeWithContentDescription("Page 2 of 3").assertIsDisplayed()
         click("Previous page")
         click("Next page")
@@ -83,6 +105,8 @@ public class PdfViewerTest {
                 onWorker { models.attachments.attach(songId, "Broken", "not a pdf".toByteArray(), Mode.EDIT).notice }
             assertEquals(Notice.PDF_UNREADABLE, notice)
             reopenSong("Blue Bossa")
+            click("Edit song Blue Bossa")
+            click("Show PDFs")
             waitForText("PDFs")
             assertEquals(0, compose.onAllNodesWithText("Broken (1 pages)").fetchSemanticsNodes().size)
             waitForText("Blue Bossa")
@@ -98,10 +122,16 @@ public class PdfViewerTest {
             onWorker { models.attachments.attach(songId, "Score", testPdf(2), Mode.EDIT).notice }
             reopenSong("Reading")
             waitForText("Score (2 pages)")
-            compose.onNode(isToggleable()).performClick()
-            click("Remove PDF Score")
-            click("Confirm Remove PDF Score")
-            waitForText("Turn on edit mode to change songs.")
+            val attachment =
+                onWorker {
+                    models.detail
+                        .load(songId)!!
+                        .attachments
+                        .single()
+                }
+            val refused = onWorker { models.attachments.remove(songId, attachment.id, Mode.PERFORMANCE).notice }
+            assertEquals(Notice.EDIT_MODE_REQUIRED, refused)
+            compose.onNodeWithContentDescription("Remove PDF Score").assertDoesNotExist()
             click("View Score")
             waitForText("Score: page 1 of 2")
             click("Next page")
@@ -139,18 +169,21 @@ public class PdfViewerTest {
         }
 
     private fun createSong(name: String) {
+        click("Create in library")
+        click("New song")
         waitForText("Song name")
         compose.onNodeWithText("Song name").performTextInput(name)
         compose.onNodeWithText("Create song").performClick()
-        waitForText(name)
+        compose.waitForDescription("Open $name")
         click("Open $name")
-        waitForText("$name")
+        compose.waitForDescription("Edit song $name")
     }
 
     private fun reopenSong(name: String) {
-        click("Close editor")
+        click("Close current view")
         click("Open $name")
-        waitForText("$name")
+        compose.waitForDescription("Edit song $name")
+        if (compose.onAllNodesWithContentDescription("Show PDFs").fetchSemanticsNodes().isNotEmpty()) click("Show PDFs")
     }
 
     private fun click(description: String) = compose.clickControl(description)

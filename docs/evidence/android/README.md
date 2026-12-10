@@ -1,5 +1,9 @@
 # Android delivery evidence
 
+The later [compact console physical-tablet delivery](compact-console-2026-12-07.md)
+records actual local implementation, targeted execution, review, installation
+and preservation separately. The prerequisite below describes its earlier scope.
+
 ## Product prerequisite
 
 `CHG-ANDROID-NATIVE-LOCAL` was validated as an overlay with zero diagnostics,

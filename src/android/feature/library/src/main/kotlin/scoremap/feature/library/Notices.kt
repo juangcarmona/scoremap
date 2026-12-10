@@ -19,6 +19,7 @@ private fun refusalNotice(refusal: Refusal): Notice =
     when (refusal) {
         Refusal.PERFORMANCE_MODE -> Notice.EDIT_MODE_REQUIRED
         Refusal.INVALID_NAME -> Notice.INVALID_NAME
+        Refusal.INVALID_IMAGE -> Notice.INVALID_IMAGE
         Refusal.MISSING_DEPENDENCY -> Notice.MISSING_DEPENDENCY
         Refusal.TEXT_TOO_LONG -> Notice.TEXT_TOO_LONG
         Refusal.INVALID_TIME, Refusal.OVERLAP -> Notice.NO_ROOM

@@ -23,6 +23,8 @@ public class FormModel(
     private val ids: IdSource,
     private val commandIds: IdSource,
 ) {
+    internal val sketch = SketchModel(service, ids, commandIds)
+
     /** Blank text means 4/4. */
     public fun addMeasure(
         songId: String,
@@ -47,7 +49,7 @@ public class FormModel(
         mode: Mode,
     ): Notice {
         val words = text.trim().split(Regex("\\s+"))
-        val chord = ChordSpec.parse(words.first())
+        val chord = parseSketchChord(words.first())
         val beats = if (words.size > 1) Fraction.parse(words[1]) else Fraction.ONE
         val usable = beats != null && beats > Fraction.ZERO && words.size <= 2
         return if (chord == null || beats == null || !usable) {
@@ -136,4 +138,17 @@ public class FormModel(
         success: Notice,
         command: (Library) -> Outcome<Library>,
     ): Notice = resultNotice(service.execute(commandIds.next(), command), success)
+}
+
+private val fixedDoRoot = Regex("(^|/)(Do|Re|Mi|Fa|Sol|La|Si)", RegexOption.IGNORE_CASE)
+private val chordLetters =
+    mapOf("do" to "C", "re" to "D", "mi" to "E", "fa" to "F", "sol" to "G", "la" to "A", "si" to "B")
+
+internal fun parseSketchChord(text: String): ChordSpec? {
+    val token = text.filterNot(Char::isWhitespace).replace('♯', '#').replace('♭', 'b')
+    val symbol =
+        fixedDoRoot.replace(token) { match ->
+            match.groupValues[1] + chordLetters.getValue(match.groupValues[2].lowercase())
+        }
+    return ChordSpec.parse(symbol)
 }

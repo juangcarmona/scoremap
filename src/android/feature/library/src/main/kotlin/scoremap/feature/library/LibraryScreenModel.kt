@@ -17,6 +17,7 @@ public data class SongItem(
     val id: String,
     val name: String,
     val revision: Long,
+    val key: String? = null,
 )
 
 /** What the musician is told after an action; the screen maps each to a localized message. */
@@ -27,6 +28,7 @@ public enum class Notice(
     DELETED("Song deleted. It can be restored."),
     RESTORED("Song restored."),
     INVALID_NAME("Enter a name."),
+    INVALID_IMAGE("Choose a readable PNG, JPEG or WebP image up to 8 MB. The existing set was kept."),
     EDIT_MODE_REQUIRED("Turn on edit mode to change songs."),
     CONFLICT("The library changed elsewhere. Nothing was saved; try again."),
     STORAGE_FAILED("Could not save. Nothing was changed."),
@@ -89,7 +91,7 @@ public class LibraryScreenModel(
         mode: Mode,
         notice: Notice? = null,
     ): LibraryScreenState {
-        val library = service.current().library
+        val library = service.readCurrent()
         return LibraryScreenState(library.songs.map(::item), library.deletedSongs.map(::item), mode, notice)
     }
 
@@ -123,5 +125,6 @@ public class LibraryScreenModel(
         command: (Library) -> Outcome<Library>,
     ): LibraryScreenState = load(mode, resultNotice(service.execute(commandIds.next(), command), success))
 
-    private fun item(song: scoremap.library.Song): SongItem = SongItem(song.id.value, song.name, song.revision)
+    private fun item(song: scoremap.library.Song): SongItem =
+        SongItem(song.id.value, song.name, song.revision, song.key?.label)
 }

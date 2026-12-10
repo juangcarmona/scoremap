@@ -27,6 +27,9 @@ public const val TRANSFER_VERSION_WITH_PHRASES: Int = 6
 /** Packages that also carry devices, bindings and part hands use this version. */
 public const val TRANSFER_VERSION_WITH_ARRANGEMENT: Int = 7
 
+/** Includes set artwork and per-section instrument setup notes. */
+public const val TRANSFER_VERSION_WITH_ARTWORK: Int = 8
+
 private const val DEFAULT_MAX_CHARACTERS = 64 * 1024 * 1024
 private const val DEFAULT_MAX_SONGS = 500
 private const val DEFAULT_MAX_SECTIONS = 500
@@ -87,20 +90,46 @@ public object TransferCodec {
         val withPdfs = graph.songs.any { it.attachments.isNotEmpty() }
         val version =
             when {
-                graph.songs.any(::hasArrangement) -> TRANSFER_VERSION_WITH_ARRANGEMENT
-                graph.songs.any { s -> s.parts.any { it.phrases.isNotEmpty() } } -> TRANSFER_VERSION_WITH_PHRASES
-                graph.songs.any { it.parts.isNotEmpty() } -> TRANSFER_VERSION_WITH_PARTS
-                graph.songs.any { s -> s.sections.any { it.measures.isNotEmpty() } } -> TRANSFER_VERSION_WITH_FORM
-                graph.songs.any(::hasSheet) -> TRANSFER_VERSION_WITH_SHEET
-                withPdfs -> TRANSFER_VERSION_WITH_PDFS
-                else -> TRANSFER_VERSION
+                graph.set?.artwork != null ||
+                    graph.songs.any { s -> s.sections.any { it.performanceSetup.isNotEmpty() } } -> {
+                    TRANSFER_VERSION_WITH_ARTWORK
+                }
+
+                graph.songs.any(::hasArrangement) -> {
+                    TRANSFER_VERSION_WITH_ARRANGEMENT
+                }
+
+                graph.songs.any { s -> s.parts.any { it.phrases.isNotEmpty() } } -> {
+                    TRANSFER_VERSION_WITH_PHRASES
+                }
+
+                graph.songs.any { it.parts.isNotEmpty() } -> {
+                    TRANSFER_VERSION_WITH_PARTS
+                }
+
+                graph.songs.any { s -> s.sections.any { it.measures.isNotEmpty() } } -> {
+                    TRANSFER_VERSION_WITH_FORM
+                }
+
+                graph.songs.any(::hasSheet) -> {
+                    TRANSFER_VERSION_WITH_SHEET
+                }
+
+                withPdfs -> {
+                    TRANSFER_VERSION_WITH_PDFS
+                }
+
+                else -> {
+                    TRANSFER_VERSION
+                }
             }
         val songs = graph.songs.joinToString(",", "[", "]") { encodeSong(it) }
         val set =
             graph.set
                 ?.let { set ->
                     ",\"set\":{\"name\":${JsonWriter.quote(set.name)},\"songKeys\":" +
-                        set.songKeys.joinToString(",", "[", "]") { JsonWriter.quote(it) } + "}"
+                        set.songKeys.joinToString(",", "[", "]") { JsonWriter.quote(it) } +
+                        set.artwork?.let { ",\"artwork\":${JsonWriter.quote(it)}" }.orEmpty() + "}"
                 }.orEmpty()
         return "{\"format\":\"$TRANSFER_FORMAT\",\"version\":$version,\"songs\":$songs$set}"
     }
@@ -114,6 +143,12 @@ public object TransferCodec {
     private fun encodeSection(section: GraphSection): String {
         val lyrics = if (section.lyrics.isEmpty()) "" else ",\"lyrics\":${JsonWriter.quote(section.lyrics)}"
         val cue = if (section.cue.isEmpty()) "" else ",\"cue\":${JsonWriter.quote(section.cue)}"
+        val setup =
+            if (section.performanceSetup.isEmpty()) {
+                ""
+            } else {
+                ",\"performanceSetup\":${JsonWriter.quote(section.performanceSetup)}"
+            }
         val measures =
             if (section.measures.isEmpty()) {
                 ""
@@ -122,7 +157,7 @@ public object TransferCodec {
                     FormWriter.measure(it)
                 }
             }
-        return "{\"name\":${JsonWriter.quote(section.name)},\"repeats\":${section.repeats}$lyrics$cue$measures}"
+        return "{\"name\":${JsonWriter.quote(section.name)},\"repeats\":${section.repeats}$lyrics$cue$measures$setup}"
     }
 
     private fun encodeSong(song: GraphSong): String {

@@ -3,6 +3,7 @@ package scoremap.exchange
 import scoremap.library.GraphSection
 import scoremap.library.GraphSet
 import scoremap.library.GraphSong
+import scoremap.library.SetArtwork
 import scoremap.library.TransferGraph
 
 /** Validates the shape of a decoded document and builds the identity-free graph from it. */
@@ -15,6 +16,7 @@ internal class DocumentReader(
     private var carriesForm = false
     private var carriesParts = false
     private var carriesArrangement = false
+    private var carriesArtwork = false
     private val arrangement = ArrangementReader(limits)
     private var parts = PartsReader(limits, false, false)
     private val form = FormReader(limits)
@@ -31,7 +33,7 @@ internal class DocumentReader(
         need(format.value == TRANSFER_FORMAT, Rejection.UNSUPPORTED_FORMAT)
         val version = root.fields["version"] as? Json.Integer ?: invalid()
         need(
-            version.value in TRANSFER_VERSION.toLong()..TRANSFER_VERSION_WITH_ARRANGEMENT.toLong(),
+            version.value in TRANSFER_VERSION.toLong()..TRANSFER_VERSION_WITH_ARTWORK.toLong(),
             Rejection.UNSUPPORTED_VERSION,
         )
         carriesPdfs = version.value >= TRANSFER_VERSION_WITH_PDFS.toLong()
@@ -45,6 +47,7 @@ internal class DocumentReader(
                 version.value >= TRANSFER_VERSION_WITH_ARRANGEMENT.toLong(),
             )
         carriesArrangement = version.value >= TRANSFER_VERSION_WITH_ARRANGEMENT.toLong()
+        carriesArtwork = version.value >= TRANSFER_VERSION_WITH_ARTWORK.toLong()
         exactly(root, setOf("format", "version", "songs"), optional = setOf("set"))
         val songs = (root.fields["songs"] as? Json.Array ?: invalid()).items
         need(songs.size <= limits.maxSongs, Rejection.OVERSIZED)
@@ -84,21 +87,25 @@ internal class DocumentReader(
             obj.fields["lyrics"]?.let { (it as? Json.Text ?: invalid()).value }.orEmpty(),
             obj.fields["cue"]?.let { (it as? Json.Text ?: invalid()).value }.orEmpty(),
             obj.fields["measures"]?.let(form::read).orEmpty(),
+            obj.fields["performanceSetup"]?.let { (it as? Json.Text ?: invalid()).value }.orEmpty(),
         )
     }
 
     private fun sectionFields(): Set<String> =
         (if (carriesSheet) setOf("lyrics", "cue") else emptySet()) +
-            (if (carriesForm) setOf("measures") else emptySet())
+            (if (carriesForm) setOf("measures") else emptySet()) +
+            (if (carriesArtwork) setOf("performanceSetup") else emptySet())
 
     private fun set(value: Json): GraphSet {
         val obj = value as? Json.Obj ?: invalid()
-        exactly(obj, setOf("name", "songKeys"))
+        exactly(obj, setOf("name", "songKeys"), optional = if (carriesArtwork) setOf("artwork") else emptySet())
+        val artwork = obj.fields["artwork"]?.let { (it as? Json.Text ?: invalid()).value }
+        need(SetArtwork.valid(artwork), Rejection.INVALID_STRUCTURE)
         val keys =
             (obj.fields["songKeys"] as? Json.Array ?: invalid()).items.map {
                 (it as? Json.Text ?: invalid())
                     .value
             }
-        return GraphSet(text(obj, "name"), keys)
+        return GraphSet(text(obj, "name"), keys, artwork)
     }
 }

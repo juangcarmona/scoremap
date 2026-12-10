@@ -104,6 +104,11 @@ public class PdfStorageTest {
         assertEquals(3, kept.pages)
         assertEquals(3, kept.lastPage)
         assertTrue(FileBlobStore(directory).read(kept.sha256)!!.contentEquals(bytes))
+        val current = reopenedStore.readCurrent()
+        val durable = reopenedStore.load().library
+        assertEquals(durable.songs, current.songs)
+        assertTrue(current.histories.isEmpty())
+        assertTrue(durable.histories.getValue(songId).isNotEmpty())
     }
 
     @Test

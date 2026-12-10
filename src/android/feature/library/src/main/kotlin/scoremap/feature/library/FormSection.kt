@@ -16,10 +16,15 @@ internal fun formSheet(
     section: SectionItem,
 ) {
     val form = holder.models.editors.form
+    val notation = LocalAppSettings.current.notation
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         section.measures.forEachIndexed { index, measure ->
             val where = "measure ${index + 1} of ${section.name}"
-            val chords = measure.events.joinToString(", ") { "${it.symbol} at ${it.start}" }.ifEmpty { "empty" }
+            val chords =
+                measure.events
+                    .joinToString(", ") {
+                        "${performanceChord(it.symbol, notation)} at ${it.start}"
+                    }.ifEmpty { "empty" }
             Text("Measure ${index + 1} (${measure.meter}): $chords")
             NameEntry("Chord for $where", "Add chord") { text ->
                 holder.act { mode -> form.addChord(songId, section.id, measure.id, text, mode) }
@@ -33,8 +38,9 @@ internal fun formSheet(
                 }
             }
             measure.events.forEach { event ->
-                val label = "${event.symbol} in $where"
-                NamedRow("${event.symbol}: ${event.duration} beats, lyric ${event.lyricIndex ?: "not linked"}") {
+                val symbol = performanceChord(event.symbol, notation)
+                val label = "$symbol in $where"
+                NamedRow("$symbol: ${event.duration} beats, lyric ${event.lyricIndex ?: "not linked"}") {
                     DestructiveButton("Remove chord", "Remove chord $label") {
                         holder.act { mode -> form.removeChord(songId, section.id, event.id, mode) }
                     }

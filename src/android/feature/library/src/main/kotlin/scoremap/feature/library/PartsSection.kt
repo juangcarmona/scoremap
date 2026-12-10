@@ -28,29 +28,43 @@ internal fun LazyListScope.partsSection(holder: LibraryHolder) {
             }
         }
         detail.chords.forEach { chord ->
-            val voicing = part.voicings.firstOrNull { it.eventId == chord.eventId }
-            val notes = voicing?.notes?.joinToString(", ") { "${it.label} (${handName(it.hand)})" } ?: "not played"
-            NamedRow("${chord.label}: $notes") {
-                ActionButton("Edit voicing", "Edit voicing of ${chord.label} in ${part.name}") {
-                    val initial = voicing?.notes?.map { PerformedNote(it.midi, it.hand) }.orEmpty()
-                    holder.editing =
-                        VoicingEdit(
-                            detail.id,
-                            part.id,
-                            part.name,
-                            chord,
-                            PianoEditorModel(initial, whiteKeys = 21).apply {
-                                if (initial.isNotEmpty()) {
-                                    jumpTo((initial.minOf { it.midi } + initial.maxOf { it.midi }) / 2)
-                                }
-                            },
-                            keySignatureOf(detail.key),
-                        )
-                }
-            }
+            PartVoicingRow(holder, detail, part, chord)
         }
         phraseRows(holder, detail.id, part)
         partArrangement(holder, detail.id, part)
+    }
+}
+
+@Composable
+private fun PartVoicingRow(
+    holder: LibraryHolder,
+    detail: SongDetailState,
+    part: PartItem,
+    chord: ChordChoice,
+) {
+    val notation = LocalAppSettings.current.notation
+    val label = localizedChordLabel(chord.label, notation)
+    val signature = keySignatureOf(detail.key)
+    val voicing = part.voicings.firstOrNull { it.eventId == chord.eventId }
+    val notes =
+        voicing?.notes?.joinToString(", ") {
+            "${displayNoteLabel(it.midi, notation, keySignature = signature)} (${handName(it.hand)})"
+        } ?: "not played"
+    NamedRow("$label: $notes") {
+        ActionButton("Edit voicing", "Edit voicing of $label in ${part.name}") {
+            val initial = voicing?.notes?.map { PerformedNote(it.midi, it.hand) }.orEmpty()
+            holder.editing =
+                VoicingEdit(
+                    detail.id,
+                    part.id,
+                    part.name,
+                    chord,
+                    PianoEditorModel(initial, whiteKeys = 21).apply {
+                        if (initial.isNotEmpty()) jumpTo((initial.minOf { it.midi } + initial.maxOf { it.midi }) / 2)
+                    },
+                    signature,
+                )
+        }
     }
 }
 
@@ -61,11 +75,14 @@ private fun phraseRows(
     part: PartItem,
 ) {
     val phrases = holder.models.editors.phrases
+    val notation = LocalAppSettings.current.notation
+    val key = keySignatureOf(holder.detail?.key)
     NameEntry("Phrase name for ${part.name}", "Add phrase") { name ->
         holder.act { mode -> phrases.addPhrase(songId, part.id, name, null, mode) }
     }
     part.phrases.forEach { phrase ->
-        Text("Phrase ${phrase.name}: " + phrase.lines.joinToString("; ").ifEmpty { "no steps yet" })
+        val steps = phrase.items.mapIndexed { index, item -> "${index + 1}. " + describeStep(item, notation, key) }
+        Text("Phrase ${phrase.name}: " + steps.joinToString(" · ").ifEmpty { "no steps yet" })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ActionButton("Edit phrase", "Edit phrase ${phrase.name} of ${part.name}") {
                 holder.composing =

@@ -3,8 +3,12 @@ package scoremap.feature.library
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import scoremap.library.ChordSpec
 import scoremap.library.LibraryService
 import scoremap.library.Mode
+import scoremap.library.SectionId
+import scoremap.library.SectionRef
+import scoremap.library.SongId
 
 public class FormModelTest {
     private val store = MemoryStore()
@@ -21,6 +25,22 @@ public class FormModelTest {
     private val sectionId = requireNotNull(detail.addSection(songId, "Verse", Mode.EDIT)).sections.single().id
 
     private fun measures() = requireNotNull(detail.load(songId)).sections.single().measures
+
+    @Test
+    public fun aSketchChordCanBeAddedInFixedDoAndRenamedWithoutChangingItsEvent() {
+        val ref = SectionRef(SongId(songId), SectionId(sectionId))
+        val commits = store.commits
+        assertEquals(Notice.CHORD_ADDED, form.sketch.appendSketchChord(ref, "Fa♯m/Do♯", Mode.EDIT))
+        assertEquals(commits + 1, store.commits)
+        val bar = measures().single()
+        val event = bar.events.single()
+        assertEquals("F#m/C#", event.symbol)
+        val target = SketchChordEdit(ref, event.symbol, requireNotNull(detail.load(songId)).revision)
+        assertEquals(Notice.SHEET_SAVED, form.sketch.changeSketchChord(target, event.id, "Sol♭", Mode.EDIT))
+        val renamed = event.copy(symbol = "Gb", harmony = ChordSpec("Gb", "major"))
+        assertEquals(bar.copy(events = listOf(renamed)), measures().single())
+        assertEquals(Notice.CONFLICT, form.sketch.removeSketchChord(target, event.id, Mode.EDIT))
+    }
 
     @Test
     public fun aBlankMeterMeansFourFourAndAnInvalidOneIsRefused() {

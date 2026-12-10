@@ -8,6 +8,7 @@ import scoremap.library.Mode
 import scoremap.library.MusicSet
 import scoremap.library.Outcome
 import scoremap.library.SetCommands
+import scoremap.library.SetDetails
 import scoremap.library.SetId
 import scoremap.library.SongId
 
@@ -17,6 +18,7 @@ public data class SetItem(
     val name: String,
     val revision: Long,
     val members: List<SongItem>,
+    val artwork: String? = null,
 )
 
 public data class SetsScreenState(
@@ -33,7 +35,7 @@ public class SetsScreenModel(
     private val commandIds: IdSource,
 ) {
     public fun load(notice: Notice? = null): SetsScreenState {
-        val library = service.current().library
+        val library = service.readCurrent()
         val songs = library.songs.associateBy { it.id }
 
         fun item(set: MusicSet) =
@@ -41,12 +43,13 @@ public class SetsScreenModel(
                 set.id.value,
                 set.name,
                 set.revision,
-                set.songIds.mapNotNull { songs[it] }.map { SongItem(it.id.value, it.name, it.revision) },
+                set.songIds.mapNotNull { songs[it] }.map { SongItem(it.id.value, it.name, it.revision, it.key?.label) },
+                set.artwork,
             )
         return SetsScreenState(
             library.sets.map(::item),
             library.deletedSets.map(::item),
-            library.songs.map { SongItem(it.id.value, it.name, it.revision) },
+            library.songs.map { SongItem(it.id.value, it.name, it.revision, it.key?.label) },
             notice,
         )
     }
@@ -56,10 +59,20 @@ public class SetsScreenModel(
         mode: Mode,
     ): SetsScreenState = run(Notice.SET_CREATED) { SetCommands.createSet(it, mode, name, ids) }
 
+    public fun updateDetails(
+        set: SetItem,
+        details: SetDetails,
+        mode: Mode,
+    ): SetsScreenState =
+        run(Notice.MEMBERS_CHANGED) { SetCommands.updateDetails(it, mode, SetId(set.id), set.revision, details) }
+
     public fun deleteSet(
         id: String,
         mode: Mode,
-    ): SetsScreenState = run(Notice.SET_DELETED) { SetCommands.deleteSet(it, mode, SetId(id), activeRevision(it, id)) }
+    ): SetsScreenState =
+        run(Notice.SET_DELETED) {
+            SetCommands.deleteSet(it, mode, SetId(id), it.sets.firstOrNull { set -> set.id.value == id }?.revision ?: 0)
+        }
 
     public fun restoreSet(
         id: String,
@@ -108,11 +121,6 @@ public class SetsScreenModel(
             val set = library.sets.firstOrNull { it.id.value == setId }
             SetCommands.setMembers(library, mode, SetId(setId), set?.revision ?: 0, change(set?.songIds.orEmpty()))
         }
-
-    private fun activeRevision(
-        library: Library,
-        id: String,
-    ): Long = library.sets.firstOrNull { it.id.value == id }?.revision ?: 0
 
     private fun run(
         success: Notice,

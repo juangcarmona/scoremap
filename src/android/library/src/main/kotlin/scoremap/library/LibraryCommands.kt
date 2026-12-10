@@ -1,7 +1,7 @@
 package scoremap.library
 
-private const val MIN_REPEATS = 1
-private const val MAX_REPEATS = 99
+internal const val SECTION_REPEAT_MIN = 1
+internal const val SECTION_REPEAT_MAX = 99
 
 /**
  * Every content mutation of the library. The edit-mode guard runs first, so a protected mode refuses
@@ -50,7 +50,14 @@ public object LibraryCommands {
             val id = ids.next()
             if (id in library.purged) return@guarded refused(Refusal.PURGED)
             if (library.identityInUse(id)) return@guarded refused(Refusal.DUPLICATE_ID)
-            accepted(library.revise(song.copy(sections = song.sections + Section(SectionId(id), name, MIN_REPEATS))))
+            accepted(
+                library.revise(
+                    song.copy(
+                        sections =
+                            song.sections + Section(SectionId(id), name, SECTION_REPEAT_MIN),
+                    ),
+                ),
+            )
         }
 
     public fun setRepeats(
@@ -63,7 +70,7 @@ public object LibraryCommands {
         guarded(mode) {
             val song = library.songs.firstOrNull { it.id == songId } ?: return@guarded refused(Refusal.UNKNOWN_SONG)
             if (song.sections.none { it.id == sectionId }) return@guarded refused(Refusal.UNKNOWN_SECTION)
-            if (repeats !in MIN_REPEATS..MAX_REPEATS) return@guarded refused(Refusal.INVALID_REPEATS)
+            if (repeats !in SECTION_REPEAT_MIN..SECTION_REPEAT_MAX) return@guarded refused(Refusal.INVALID_REPEATS)
             val sections = song.sections.map { if (it.id == sectionId) it.copy(repeats = repeats) else it }
             accepted(library.revise(song.copy(sections = sections)))
         }

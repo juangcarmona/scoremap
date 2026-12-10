@@ -73,24 +73,26 @@ public class ConventionContractTest {
         fixtureRoot.mkdirs()
         val root = Files.createTempDirectory(fixtureRoot.toPath(), "convention-").toFile()
         root.resolve("settings.gradle.kts").writeText(
-            """
-            dependencyResolutionManagement {
-                repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-                repositories {
-                    mavenCentral()
-                    google()
-                }
-                versionCatalogs {
-                    create("libs") {
-                        version("ktlint", "1.8.0")
-                        version("detekt", "1.23.8")
+            platformNewlines(
+                """
+                dependencyResolutionManagement {
+                    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+                    repositories {
+                        mavenCentral()
+                        google()
+                    }
+                    versionCatalogs {
+                        create("libs") {
+                            version("ktlint", "1.8.0")
+                            version("detekt", "1.23.8")
+                        }
                     }
                 }
-            }
-            rootProject.name = "convention-fixture"
-            """.trimIndent() + "\n",
+                rootProject.name = "convention-fixture"
+                """.trimIndent() + "\n",
+            ),
         )
-        root.resolve("build.gradle.kts").writeText(buildScript())
+        root.resolve("build.gradle.kts").writeText(platformNewlines(buildScript()))
         root.resolve("gradle.properties").writeText(
             """
             org.gradle.jvmargs=-Xmx768m -XX:MaxMetaspaceSize=384m -Dfile.encoding=UTF-8
@@ -106,14 +108,18 @@ public class ConventionContractTest {
         androidRoot.resolve("quality/detekt.yml").copyTo(root.resolve("quality/detekt.yml"))
         root.resolve("src/main/kotlin").mkdirs()
         root.resolve("src/main/kotlin/Marker.kt").writeText(
-            """
-            internal object Marker {
-                internal fun label(value: String): String = value
-            }
-            """.trimIndent() + "\n",
+            platformNewlines(
+                """
+                internal object Marker {
+                    internal fun label(value: String): String = value
+                }
+                """.trimIndent() + "\n",
+            ),
         )
         return root
     }
+
+    private fun platformNewlines(value: String): String = value.replace("\n", System.lineSeparator())
 
     private fun buildScript(): String =
         """

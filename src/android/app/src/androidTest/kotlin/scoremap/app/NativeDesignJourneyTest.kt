@@ -53,10 +53,15 @@ public class NativeDesignJourneyTest {
         ActivityScenario.launch<MainActivity>(intent).use { scenario ->
             lateinit var models: LibraryModels
             scenario.onActivity { models = it.models }
-            compose.waitForText("Song name")
-            compose.onNodeWithContentDescription("Editing enabled").assertIsDisplayed()
-            compose.onNodeWithText("Create song").assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+            compose.waitForDescription("Create in library")
+            compose
+                .onNodeWithContentDescription(
+                    "Create in library",
+                ).assertHeightIsAtLeast(48.dp)
+                .assertWidthIsAtLeast(48.dp)
             capture("01-empty-library")
+            compose.clickControl("Create in library")
+            compose.clickControl("New song")
             compose.clickControl("Create song")
             compose.waitForText("Enter a name.")
             capture("06-validation-feedback")
@@ -64,22 +69,14 @@ public class NativeDesignJourneyTest {
             scenario.recreate()
             compose.waitForText("Blue Bossa")
             capture("02-populated-library")
+            compose.clickControl("Open Blue Bossa")
+            captureConsultation()
+            compose.clickControl("Edit song Blue Bossa")
+            compose.clickControl("Show Song details")
             compose.clickControl("Delete Blue Bossa")
             capture("07-delete-confirmation")
             compose.clickControl("Cancel Delete Blue Bossa")
-            compose.clickControl("Open Blue Bossa")
-            compose.waitForText(
-                "Song workspace · revision ${models.detail.load(
-                    models.songs
-                        .load(Mode.EDIT)
-                        .songs
-                        .first()
-                        .id,
-                )!!.revision}",
-            )
             capture("03-song-workspace")
-            captureConsultation()
-            compose.clickControl("Close song sheet")
             compose.clickControl("Show Parts")
             compose.clickControl("Edit voicing of Theme A, measure 1: Cm7 in Stage keys")
             compose.waitForText("Voicing: Theme A, measure 1: Cm7, part Stage keys")
@@ -108,8 +105,7 @@ public class NativeDesignJourneyTest {
     }
 
     private fun captureConsultation() {
-        compose.clickControl("Open song sheet of Blue Bossa")
-        compose.waitForText("Key: C minor")
+        compose.waitForText("C menor")
         compose.onNodeWithContentDescription("Show performed notes").assertIsDisplayed()
         capture("04-protected-song-sheet")
         compose

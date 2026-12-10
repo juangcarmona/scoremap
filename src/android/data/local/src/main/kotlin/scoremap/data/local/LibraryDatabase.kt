@@ -3,12 +3,14 @@ package scoremap.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 
+internal const val LIBRARY_SCHEMA_VERSION = 8
+
 @Database(
     entities = [
         MetaRow::class, ReceiptRow::class, SongRow::class, SectionRow::class, SetRow::class,
         SetMemberRow::class, RevisionRow::class, RevisionSectionRow::class, PurgedRow::class, AttachmentRow::class,
     ],
-    version = 6,
+    version = LIBRARY_SCHEMA_VERSION,
     exportSchema = true,
 )
 internal abstract class LibraryDatabase : RoomDatabase() {

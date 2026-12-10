@@ -4,11 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import scoremap.data.local.AndroidPdfInspector
 import scoremap.data.local.FileBlobStore
+import scoremap.feature.library.AppSettingsProvider
 import scoremap.feature.library.ArrangementModel
 import scoremap.feature.library.AttachmentsModel
 import scoremap.feature.library.EditorModels
@@ -37,7 +48,13 @@ public class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val databaseName = intent.getStringExtra(EXTRA_DATABASE) ?: DEFAULT_DATABASE
-        val opened = ScoreMapStores.open(this, databaseName)
+        val opened =
+            try {
+                ScoreMapStores.open(this, databaseName)
+            } catch (_: IllegalStateException) {
+                showLibraryUnavailable()
+                return
+            }
         val random = IdSource { UUID.randomUUID().toString() }
         val service = LibraryService(opened)
         val blobs = FileBlobStore(java.io.File(filesDir, "attachments-$databaseName"))
@@ -57,9 +74,55 @@ public class MainActivity : ComponentActivity() {
                     SheetModel(service),
                 ),
             )
+        showLibrary(databaseName)
+    }
+
+    private fun showLibrary(databaseName: String) {
+        setContent {
+            val settingsStore =
+                remember {
+                    val preferences =
+                        if (databaseName ==
+                            DEFAULT_DATABASE
+                        ) {
+                            "scoremap-settings"
+                        } else {
+                            "scoremap-settings-$databaseName"
+                        }
+                    AndroidAppSettingsStore(getSharedPreferences(preferences, MODE_PRIVATE))
+                }
+            var settings by remember { mutableStateOf(settingsStore.load()) }
+            AppSettingsProvider(settings) {
+                ScoreMapTheme {
+                    Surface {
+                        LibraryScreen(
+                            models,
+                            brand = painterResource(R.drawable.scoremap_icon),
+                            onSettingsChange = {
+                                settingsStore.save(it)
+                                settings = it
+                            },
+                            modifier = Modifier.safeDrawingPadding(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showLibraryUnavailable() {
         setContent {
             ScoreMapTheme {
-                Surface { LibraryScreen(models, Modifier.safeDrawingPadding()) }
+                Surface(Modifier.safeDrawingPadding()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Library unavailable")
+                        Text(
+                            "This version cannot open the library. Your stored data has not been reset. " +
+                                "Install a compatible version of ScoreMap.",
+                        )
+                        Button(onClick = { finish() }) { Text("Close") }
+                    }
+                }
             }
         }
     }

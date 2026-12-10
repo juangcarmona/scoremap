@@ -60,10 +60,8 @@ internal fun PhraseEditor(
                 modifier = Modifier.fillMaxWidth(),
             )
             if (refused) Text(Notice.INVALID_DURATION.text)
-            PianoRangeControls(model.piano) { tick++ }
-            if (tick >= 0) PianoKeyboard(model.keys()) { midi -> change { model.press(midi) } }
-            if (tick >= 0) phraseStaff(model, edit.key)
-            model.lines().forEachIndexed { index, line ->
+            if (tick >= 0) PhrasePiano(model, edit.key) { midi -> change { model.press(midi) } }
+            model.lines(LocalAppSettings.current.notation, edit.key).forEachIndexed { index, line ->
                 // The marker is part of the text passed in, so a row recomposes when it gains or loses selection.
                 stepRow(model, index, (if (model.selected == index) "> " else "") + line) { tick++ }
             }
@@ -87,6 +85,17 @@ internal fun PhraseEditor(
             ActionButton("Cancel", "Cancel phrase") { holder.composing = null }
         }
     }
+}
+
+@Composable
+private fun PhrasePiano(
+    model: PhraseEditorModel,
+    key: KeySignature?,
+    onPlay: (Int) -> Unit,
+) {
+    PianoRangeControls(model.piano)
+    PianoKeyboard(model.keys(), presentation = PianoPresentation(key), onKey = onPlay)
+    phraseStaff(model, key)
 }
 
 @Composable

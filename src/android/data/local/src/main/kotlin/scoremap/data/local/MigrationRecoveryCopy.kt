@@ -6,8 +6,6 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 
-private const val CURRENT_SCHEMA_VERSION = 6
-
 /** Retains a durable copy of the last schema before Room starts its migration transaction. */
 internal fun retainMigrationRecoveryCopy(
     context: Context,
@@ -15,8 +13,12 @@ internal fun retainMigrationRecoveryCopy(
 ) {
     val source = context.getDatabasePath(databaseName)
     if (source.isFile) {
-        val version = checkpointAndReadVersion(source)
-        if (version > 0 && version < CURRENT_SCHEMA_VERSION) {
+        val version = readVersion(source)
+        check(version <= LIBRARY_SCHEMA_VERSION) {
+            "This library needs a newer version of ScoreMap. Its data has not been changed."
+        }
+        if (version > 0 && version < LIBRARY_SCHEMA_VERSION) {
+            checkpointAndReadVersion(source)
             val recovery = context.getDatabasePath("$databaseName.recovery-v$version")
             if (recovery.exists()) {
                 check(readVersion(recovery) == version) { "The retained migration recovery copy is unreadable." }

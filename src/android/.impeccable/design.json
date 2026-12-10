@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T07:03:53.891515Z",
+  "title": "Design System: ScoreMap Android",
+  "extensions": {
+    "colorMeta": {
+      "action-light": {
+        "role": "primary",
+        "displayName": "Action Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0641 253.84)",
+          "oklch(0.26 0.1029 253.84)",
+          "oklch(0.38 0.1313 253.84)",
+          "oklch(0.49 0.1411 253.84)",
+          "oklch(0.61 0.1329 253.84)",
+          "oklch(0.72 0.1088 253.84)",
+          "oklch(0.84 0.0680 253.84)",
+          "oklch(0.95 0.0221 253.84)"
+        ]
+      },
+      "slate-light": {
+        "role": "neutral",
+        "displayName": "Slate Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0031 233.65)",
+          "oklch(0.26 0.0050 233.65)",
+          "oklch(0.38 0.0064 233.65)",
+          "oklch(0.49 0.0068 233.65)",
+          "oklch(0.61 0.0064 233.65)",
+          "oklch(0.72 0.0053 233.65)",
+          "oklch(0.84 0.0033 233.65)",
+          "oklch(0.95 0.0011 233.65)"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "tonalRamp": [
+          "oklch(0.15 0.0034 248.17)",
+          "oklch(0.26 0.0054 248.17)",
+          "oklch(0.38 0.0069 248.17)",
+          "oklch(0.49 0.0074 248.17)",
+          "oklch(0.61 0.0070 248.17)",
+          "oklch(0.72 0.0057 248.17)",
+          "oklch(0.84 0.0036 248.17)",
+          "oklch(0.95 0.0012 248.17)"
+        ]
+      },
+      "slate": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "tonalRamp": [
+          "oklch(0.15 0.0206 260.08)",
+          "oklch(0.26 0.0330 260.08)",
+          "oklch(0.38 0.0422 260.08)",
+          "oklch(0.49 0.0453 260.08)",
+          "oklch(0.61 0.0427 260.08)",
+          "oklch(0.72 0.0349 260.08)",
+          "oklch(0.84 0.0218 260.08)",
+          "oklch(0.95 0.0071 260.08)"
+        ]
+      },
+      "ice": {
+        "role": "neutral",
+        "displayName": "Ice",
+        "tonalRamp": [
+          "oklch(0.15 0.0021 214.33)",
+          "oklch(0.26 0.0033 214.33)",
+          "oklch(0.38 0.0042 214.33)",
+          "oklch(0.49 0.0045 214.33)",
+          "oklch(0.61 0.0043 214.33)",
+          "oklch(0.72 0.0035 214.33)",
+          "oklch(0.84 0.0022 214.33)",
+          "oklch(0.95 0.0007 214.33)"
+        ]
+      },
+      "day-surface": {
+        "role": "neutral",
+        "displayName": "Day Surface",
+        "tonalRamp": [
+          "oklch(0.15 0.0010 197.12)",
+          "oklch(0.26 0.0016 197.12)",
+          "oklch(0.38 0.0020 197.12)",
+          "oklch(0.49 0.0021 197.12)",
+          "oklch(0.61 0.0020 197.12)",
+          "oklch(0.72 0.0016 197.12)",
+          "oklch(0.84 0.0010 197.12)",
+          "oklch(0.95 0.0003 197.12)"
+        ]
+      },
+      "control-outline": {
+        "role": "neutral",
+        "displayName": "Control Outline",
+        "tonalRamp": [
+          "oklch(0.15 0.0178 261.83)",
+          "oklch(0.26 0.0287 261.83)",
+          "oklch(0.38 0.0365 261.83)",
+          "oklch(0.49 0.0393 261.83)",
+          "oklch(0.61 0.0370 261.83)",
+          "oklch(0.72 0.0303 261.83)",
+          "oklch(0.84 0.0189 261.83)",
+          "oklch(0.95 0.0061 261.83)"
+        ]
+      },
+      "negative-light": {
+        "role": "tertiary",
+        "displayName": "Negative Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0725 20.35)",
+          "oklch(0.26 0.1164 20.35)",
+          "oklch(0.38 0.1485 20.35)",
+          "oklch(0.49 0.1596 20.35)",
+          "oklch(0.61 0.1502 20.35)",
+          "oklch(0.72 0.1230 20.35)",
+          "oklch(0.84 0.0769 20.35)",
+          "oklch(0.95 0.0250 20.35)"
+        ]
+      },
+      "negative-surface-light": {
+        "role": "tertiary",
+        "displayName": "Negative Surface Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0101 27.81)",
+          "oklch(0.26 0.0163 27.81)",
+          "oklch(0.38 0.0207 27.81)",
+          "oklch(0.49 0.0223 27.81)",
+          "oklch(0.61 0.0210 27.81)",
+          "oklch(0.72 0.0172 27.81)",
+          "oklch(0.84 0.0107 27.81)",
+          "oklch(0.95 0.0035 27.81)"
+        ]
+      },
+      "action-dark": {
+        "role": "primary",
+        "displayName": "Action Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0537 252.00)",
+          "oklch(0.26 0.0863 252.00)",
+          "oklch(0.38 0.1100 252.00)",
+          "oklch(0.49 0.1183 252.00)",
+          "oklch(0.61 0.1113 252.00)",
+          "oklch(0.72 0.0912 252.00)",
+          "oklch(0.84 0.0570 252.00)",
+          "oklch(0.95 0.0185 252.00)"
+        ]
+      },
+      "text-muted-dark": {
+        "role": "neutral",
+        "displayName": "Text Muted Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0120 250.01)",
+          "oklch(0.26 0.0192 250.01)",
+          "oklch(0.38 0.0245 250.01)",
+          "oklch(0.49 0.0263 250.01)",
+          "oklch(0.61 0.0248 250.01)",
+          "oklch(0.72 0.0203 250.01)",
+          "oklch(0.84 0.0127 250.01)",
+          "oklch(0.95 0.0041 250.01)"
+        ]
+      },
+      "navy": {
+        "role": "neutral",
+        "displayName": "Navy",
+        "tonalRamp": [
+          "oklch(0.15 0.0036 240.15)",
+          "oklch(0.26 0.0058 240.15)",
+          "oklch(0.38 0.0074 240.15)",
+          "oklch(0.49 0.0080 240.15)",
+          "oklch(0.61 0.0075 240.15)",
+          "oklch(0.72 0.0062 240.15)",
+          "oklch(0.84 0.0039 240.15)",
+          "oklch(0.95 0.0013 240.15)"
+        ]
+      },
+      "dark-control": {
+        "role": "neutral",
+        "displayName": "Dark Control",
+        "tonalRamp": [
+          "oklch(0.15 0.0049 236.89)",
+          "oklch(0.26 0.0078 236.89)",
+          "oklch(0.38 0.0100 236.89)",
+          "oklch(0.49 0.0107 236.89)",
+          "oklch(0.61 0.0101 236.89)",
+          "oklch(0.72 0.0083 236.89)",
+          "oklch(0.84 0.0052 236.89)",
+          "oklch(0.95 0.0017 236.89)"
+        ]
+      },
+      "display-light": {
+        "role": "secondary",
+        "displayName": "Display Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0075 142.55)",
+          "oklch(0.26 0.0121 142.55)",
+          "oklch(0.38 0.0154 142.55)",
+          "oklch(0.49 0.0165 142.55)",
+          "oklch(0.61 0.0156 142.55)",
+          "oklch(0.72 0.0128 142.55)",
+          "oklch(0.84 0.0080 142.55)",
+          "oklch(0.95 0.0026 142.55)"
+        ]
+      },
+      "display-text-light": {
+        "role": "secondary",
+        "displayName": "Display Text Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0286 151.12)",
+          "oklch(0.26 0.0460 151.12)",
+          "oklch(0.38 0.0586 151.12)",
+          "oklch(0.49 0.0630 151.12)",
+          "oklch(0.61 0.0593 151.12)",
+          "oklch(0.72 0.0486 151.12)",
+          "oklch(0.84 0.0304 151.12)",
+          "oklch(0.95 0.0099 151.12)"
+        ]
+      },
+      "display-dark": {
+        "role": "secondary",
+        "displayName": "Display Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0086 157.92)",
+          "oklch(0.26 0.0137 157.92)",
+          "oklch(0.38 0.0175 157.92)",
+          "oklch(0.49 0.0188 157.92)",
+          "oklch(0.61 0.0177 157.92)",
+          "oklch(0.72 0.0145 157.92)",
+          "oklch(0.84 0.0091 157.92)",
+          "oklch(0.95 0.0029 157.92)"
+        ]
+      },
+      "display-text-dark": {
+        "role": "secondary",
+        "displayName": "Display Text Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0413 128.23)",
+          "oklch(0.26 0.0663 128.23)",
+          "oklch(0.38 0.0846 128.23)",
+          "oklch(0.49 0.0910 128.23)",
+          "oklch(0.61 0.0856 128.23)",
+          "oklch(0.72 0.0701 128.23)",
+          "oklch(0.84 0.0438 128.23)",
+          "oklch(0.95 0.0142 128.23)"
+        ]
+      },
+      "negative-dark": {
+        "role": "tertiary",
+        "displayName": "Negative Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0416 13.31)",
+          "oklch(0.26 0.0668 13.31)",
+          "oklch(0.38 0.0852 13.31)",
+          "oklch(0.49 0.0916 13.31)",
+          "oklch(0.61 0.0862 13.31)",
+          "oklch(0.72 0.0706 13.31)",
+          "oklch(0.84 0.0441 13.31)",
+          "oklch(0.95 0.0143 13.31)"
+        ]
+      },
+      "negative-surface-dark": {
+        "role": "tertiary",
+        "displayName": "Negative Surface Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0228 25.80)",
+          "oklch(0.26 0.0366 25.80)",
+          "oklch(0.38 0.0467 25.80)",
+          "oklch(0.49 0.0502 25.80)",
+          "oklch(0.61 0.0473 25.80)",
+          "oklch(0.72 0.0387 25.80)",
+          "oklch(0.84 0.0242 25.80)",
+          "oklch(0.95 0.0079 25.80)"
+        ]
+      },
+      "caution-surface-dark": {
+        "role": "tertiary",
+        "displayName": "Caution Surface Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0258 83.38)",
+          "oklch(0.26 0.0413 83.38)",
+          "oklch(0.38 0.0527 83.38)",
+          "oklch(0.49 0.0567 83.38)",
+          "oklch(0.61 0.0534 83.38)",
+          "oklch(0.72 0.0437 83.38)",
+          "oklch(0.84 0.0273 83.38)",
+          "oklch(0.95 0.0089 83.38)"
+        ]
+      },
+      "caution-dark": {
+        "role": "tertiary",
+        "displayName": "Caution Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0520 84.56)",
+          "oklch(0.26 0.0835 84.56)",
+          "oklch(0.38 0.1066 84.56)",
+          "oklch(0.49 0.1145 84.56)",
+          "oklch(0.61 0.1078 84.56)",
+          "oklch(0.72 0.0883 84.56)",
+          "oklch(0.84 0.0552 84.56)",
+          "oklch(0.95 0.0179 84.56)"
+        ]
+      },
+      "caution-surface-light": {
+        "role": "tertiary",
+        "displayName": "Caution Surface Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0173 85.35)",
+          "oklch(0.26 0.0277 85.35)",
+          "oklch(0.38 0.0353 85.35)",
+          "oklch(0.49 0.0380 85.35)",
+          "oklch(0.61 0.0358 85.35)",
+          "oklch(0.72 0.0293 85.35)",
+          "oklch(0.84 0.0183 85.35)",
+          "oklch(0.95 0.0059 85.35)"
+        ]
+      },
+      "caution-light": {
+        "role": "tertiary",
+        "displayName": "Caution Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0409 76.67)",
+          "oklch(0.26 0.0658 76.67)",
+          "oklch(0.38 0.0839 76.67)",
+          "oklch(0.49 0.0902 76.67)",
+          "oklch(0.61 0.0849 76.67)",
+          "oklch(0.72 0.0695 76.67)",
+          "oklch(0.84 0.0435 76.67)",
+          "oklch(0.95 0.0141 76.67)"
+        ]
+      },
+      "positive-surface-dark": {
+        "role": "secondary",
+        "displayName": "Positive Surface Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0255 159.77)",
+          "oklch(0.26 0.0409 159.77)",
+          "oklch(0.38 0.0522 159.77)",
+          "oklch(0.49 0.0561 159.77)",
+          "oklch(0.61 0.0528 159.77)",
+          "oklch(0.72 0.0432 159.77)",
+          "oklch(0.84 0.0270 159.77)",
+          "oklch(0.95 0.0088 159.77)"
+        ]
+      },
+      "positive-dark": {
+        "role": "secondary",
+        "displayName": "Positive Dark",
+        "tonalRamp": [
+          "oklch(0.15 0.0494 152.93)",
+          "oklch(0.26 0.0794 152.93)",
+          "oklch(0.38 0.1013 152.93)",
+          "oklch(0.49 0.1089 152.93)",
+          "oklch(0.61 0.1025 152.93)",
+          "oklch(0.72 0.0839 152.93)",
+          "oklch(0.84 0.0525 152.93)",
+          "oklch(0.95 0.0170 152.93)"
+        ]
+      },
+      "positive-surface-light": {
+        "role": "secondary",
+        "displayName": "Positive Surface Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0098 158.59)",
+          "oklch(0.26 0.0157 158.59)",
+          "oklch(0.38 0.0200 158.59)",
+          "oklch(0.49 0.0215 158.59)",
+          "oklch(0.61 0.0202 158.59)",
+          "oklch(0.72 0.0165 158.59)",
+          "oklch(0.84 0.0103 158.59)",
+          "oklch(0.95 0.0034 158.59)"
+        ]
+      },
+      "positive-light": {
+        "role": "secondary",
+        "displayName": "Positive Light",
+        "tonalRamp": [
+          "oklch(0.15 0.0370 161.45)",
+          "oklch(0.26 0.0594 161.45)",
+          "oklch(0.38 0.0758 161.45)",
+          "oklch(0.49 0.0815 161.45)",
+          "oklch(0.61 0.0767 161.45)",
+          "oklch(0.72 0.0628 161.45)",
+          "oklch(0.84 0.0393 161.45)",
+          "oklch(0.95 0.0128 161.45)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(0.15 0.0000 0.00)",
+          "oklch(0.26 0.0000 0.00)",
+          "oklch(0.38 0.0000 0.00)",
+          "oklch(0.49 0.0000 0.00)",
+          "oklch(0.61 0.0000 0.00)",
+          "oklch(0.72 0.0000 0.00)",
+          "oklch(0.84 0.0000 0.00)",
+          "oklch(0.95 0.0000 0.00)"
+        ]
+      },
+      "black": {
+        "role": "neutral",
+        "displayName": "Black",
+        "tonalRamp": [
+          "oklch(0.15 0.0000 0.00)",
+          "oklch(0.26 0.0000 0.00)",
+          "oklch(0.38 0.0000 0.00)",
+          "oklch(0.49 0.0000 0.00)",
+          "oklch(0.61 0.0000 0.00)",
+          "oklch(0.72 0.0000 0.00)",
+          "oklch(0.84 0.0000 0.00)",
+          "oklch(0.95 0.0000 0.00)"
+        ]
+      },
+      "key-border": {
+        "role": "neutral",
+        "displayName": "Key Border",
+        "tonalRamp": [
+          "oklch(0.15 0.0000 0.00)",
+          "oklch(0.26 0.0000 0.00)",
+          "oklch(0.38 0.0000 0.00)",
+          "oklch(0.49 0.0000 0.00)",
+          "oklch(0.61 0.0000 0.00)",
+          "oklch(0.72 0.0000 0.00)",
+          "oklch(0.84 0.0000 0.00)",
+          "oklch(0.95 0.0000 0.00)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "Inherited Compose Material Typography() role; Android system sans with sp scaling. No custom numeric metrics extracted."
+      },
+      "title-medium": {
+        "displayName": "Title Medium",
+        "purpose": "Inherited Compose Material Typography() role; Android system sans with sp scaling. No custom numeric metrics extracted."
+      },
+      "title-small": {
+        "displayName": "Title Small",
+        "purpose": "Inherited Compose Material Typography() role; Android system sans with sp scaling. No custom numeric metrics extracted."
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "Inherited Compose Material Typography() role; Android system sans with sp scaling. No custom numeric metrics extracted."
+      },
+      "label-large": {
+        "displayName": "Label Large",
+        "purpose": "Inherited Compose Material Typography() role; Android system sans with sp scaling. No custom numeric metrics extracted."
+      },
+      "label-small": {
+        "displayName": "Label Small",
+        "purpose": "Inherited Compose Material Typography() role; Android system sans with sp scaling. No custom numeric metrics extracted."
+      }
+    },
+    "shadows": [
+      {
+        "name": "action-unselected",
+        "value": "1dp",
+        "purpose": "Native Surface.shadowElevation on unselected ActionButton faces; not a CSS box-shadow."
+      },
+      {
+        "name": "action-selected",
+        "value": "0dp",
+        "purpose": "Native Surface.shadowElevation on selected ActionButton faces."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "entry-inline",
+        "value": "480dp"
+      },
+      {
+        "name": "settings-two-banks",
+        "value": "640dp"
+      },
+      {
+        "name": "library-expanded",
+        "value": "840dp"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Native action: secondary",
+      "kind": "button",
+      "refersTo": "action-secondary-light",
+      "description": "Controls.kt ActionButton. HTML translation only; focus/hover/pressed outlines are panel affordances, not extracted Compose state layers. Native unselected elevation is not simulated.",
+      "html": "<button type=\"button\" class=\"ds-native-action-secondary\"><span>Songs</span></button>",
+      "css": ".ds-native-action-secondary { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#181B1E; font-family:sans-serif; cursor:pointer; } .ds-native-action-secondary span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #647188; border-radius:2px; background:#D5DADD; } .ds-native-action-secondary:focus-visible { outline:2px solid #135EAB; outline-offset:2px; }\n@media (prefers-color-scheme: dark) { .ds-native-action-secondary { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#E1E5E6; font-family:sans-serif; cursor:pointer; } .ds-native-action-secondary span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #AFBDCC; border-radius:2px; background:#353B3F; } .ds-native-action-secondary:focus-visible { outline:2px solid #7CBAFF; outline-offset:2px; } }\n.ds-native-action-secondary:hover span { text-decoration:underline; } .ds-native-action-secondary:active span { outline:1px solid currentColor; }"
+    },
+    {
+      "name": "Native action: primary",
+      "kind": "button",
+      "refersTo": "action-primary-light",
+      "description": "Controls.kt ActionButton. HTML translation only; focus/hover/pressed outlines are panel affordances, not extracted Compose state layers. Native unselected elevation is not simulated.",
+      "html": "<button type=\"button\" class=\"ds-native-action-primary\"><span>Save changes</span></button>",
+      "css": ".ds-native-action-primary { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#135EAB; font-family:sans-serif; cursor:pointer; } .ds-native-action-primary span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #135EAB; border-radius:2px; background:#D5DADD; } .ds-native-action-primary:focus-visible { outline:2px solid #135EAB; outline-offset:2px; }\n@media (prefers-color-scheme: dark) { .ds-native-action-primary { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#7CBAFF; font-family:sans-serif; cursor:pointer; } .ds-native-action-primary span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #7CBAFF; border-radius:2px; background:#353B3F; } .ds-native-action-primary:focus-visible { outline:2px solid #7CBAFF; outline-offset:2px; } }\n.ds-native-action-primary:hover span { text-decoration:underline; } .ds-native-action-primary:active span { outline:1px solid currentColor; }"
+    },
+    {
+      "name": "Native action: selected",
+      "kind": "button",
+      "refersTo": "action-selected-light",
+      "description": "Controls.kt ActionButton. HTML translation only; focus/hover/pressed outlines are panel affordances, not extracted Compose state layers. Native unselected elevation is not simulated.",
+      "html": "<button type=\"button\" class=\"ds-native-action-selected\" aria-pressed=\"true\"><span>&#9679; Light</span></button>",
+      "css": ".ds-native-action-selected { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#FFFFFF; font-family:sans-serif; cursor:pointer; } .ds-native-action-selected span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #135EAB; border-radius:2px; background:#135EAB; } .ds-native-action-selected:focus-visible { outline:2px solid #135EAB; outline-offset:2px; }\n@media (prefers-color-scheme: dark) { .ds-native-action-selected { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#181B1E; font-family:sans-serif; cursor:pointer; } .ds-native-action-selected span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #7CBAFF; border-radius:2px; background:#7CBAFF; } .ds-native-action-selected:focus-visible { outline:2px solid #7CBAFF; outline-offset:2px; } }\n.ds-native-action-selected:hover span { text-decoration:underline; } .ds-native-action-selected:active span { outline:1px solid currentColor; }"
+    },
+    {
+      "name": "Native action: edit-selected",
+      "kind": "button",
+      "refersTo": "action-edit-selected-light",
+      "description": "Controls.kt ActionButton. HTML translation only; focus/hover/pressed outlines are panel affordances, not extracted Compose state layers. Native unselected elevation is not simulated.",
+      "html": "<button type=\"button\" class=\"ds-native-action-edit-selected\" aria-pressed=\"true\"><span>&#9679; Edit</span></button>",
+      "css": ".ds-native-action-edit-selected { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#FFFFFF; font-family:sans-serif; cursor:pointer; } .ds-native-action-edit-selected span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #765211; border-radius:2px; background:#765211; } .ds-native-action-edit-selected:focus-visible { outline:2px solid #135EAB; outline-offset:2px; }\n@media (prefers-color-scheme: dark) { .ds-native-action-edit-selected { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#181B1E; font-family:sans-serif; cursor:pointer; } .ds-native-action-edit-selected span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #F8CF79; border-radius:2px; background:#F8CF79; } .ds-native-action-edit-selected:focus-visible { outline:2px solid #7CBAFF; outline-offset:2px; } }\n.ds-native-action-edit-selected:hover span { text-decoration:underline; } .ds-native-action-edit-selected:active span { outline:1px solid currentColor; }"
+    },
+    {
+      "name": "Native action: destructive",
+      "kind": "button",
+      "refersTo": "action-destructive-light",
+      "description": "Controls.kt ActionButton. HTML translation only; focus/hover/pressed outlines are panel affordances, not extracted Compose state layers. Native unselected elevation is not simulated.",
+      "html": "<button type=\"button\" class=\"ds-native-action-destructive\"><span>Delete</span></button>",
+      "css": ".ds-native-action-destructive { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#AC303B; font-family:sans-serif; cursor:pointer; } .ds-native-action-destructive span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #647188; border-radius:2px; background:#D5DADD; } .ds-native-action-destructive:focus-visible { outline:2px solid #135EAB; outline-offset:2px; }\n@media (prefers-color-scheme: dark) { .ds-native-action-destructive { min-width:48px; min-height:48px; padding:6px 2px; border:0; background:transparent; color:#FFB1B8; font-family:sans-serif; cursor:pointer; } .ds-native-action-destructive span { display:flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid #AFBDCC; border-radius:2px; background:#353B3F; } .ds-native-action-destructive:focus-visible { outline:2px solid #7CBAFF; outline-offset:2px; } }\n.ds-native-action-destructive:hover span { text-decoration:underline; } .ds-native-action-destructive:active span { outline:1px solid currentColor; }"
+    },
+    {
+      "name": "Native saved-value field",
+      "kind": "input",
+      "description": "Controls.kt SheetEntry: outlined labelled input with unsaved-change supporting text. Material field metrics and state layers are not reproduced.",
+      "html": "<label class=\"ds-native-field\">Song title<input value=\"Synthetic song\" aria-describedby=\"ds-native-field-note\"><small id=\"ds-native-field-note\">Unsaved changes</small></label>",
+      "css": ".ds-native-field { display:grid; gap:4px; color:#181B1E; font-family:sans-serif; } .ds-native-field input { min-height:48px; padding:4px 8px; border:1px solid #647188; border-radius:4px; background:#EEF0F0; color:#181B1E; } .ds-native-field input:hover { border-color:#135EAB; } .ds-native-field input:focus-visible { outline:2px solid #135EAB; outline-offset:2px; } @media (prefers-color-scheme:dark) { .ds-native-field { color:#E1E5E6; } .ds-native-field input { background:#24282B; color:#E1E5E6; border-color:#AFBDCC; } .ds-native-field input:hover { border-color:#7CBAFF; } .ds-native-field input:focus-visible { outline-color:#7CBAFF; } }"
+    },
+    {
+      "name": "Principal key selector",
+      "kind": "custom",
+      "description": "PrincipalKeySelector.kt: notation-aware outlined dropdown, disabled outside edit mode. Static panel translation omits persistence and menu behavior; changing the native key never transposes notes.",
+      "html": "<label class=\"ds-native-key-selector\">Tonalidad principal<select aria-label=\"Tonalidad principal\"><option>C</option><option>G</option><option>Am</option></select></label>",
+      "css": ".ds-native-key-selector { display:grid; gap:4px; color:#181B1E; font-family:sans-serif; } .ds-native-key-selector select { min-height:48px; padding:4px 8px; background:#EEF0F0; color:#135EAB; border:1px solid #647188; border-radius:2px; } .ds-native-key-selector select:hover { border-color:#135EAB; } .ds-native-key-selector select:focus-visible { outline:2px solid #135EAB; outline-offset:2px; } .ds-native-key-selector select:disabled { opacity:.38; cursor:default; } @media (prefers-color-scheme:dark) { .ds-native-key-selector { color:#E1E5E6; } .ds-native-key-selector select { background:#24282B; color:#7CBAFF; border-color:#AFBDCC; } .ds-native-key-selector select:hover { border-color:#7CBAFF; } .ds-native-key-selector select:focus-visible { outline-color:#7CBAFF; } }"
+    },
+    {
+      "name": "Piano: octave colors off",
+      "kind": "custom",
+      "refersTo": "keyboard-colors-off-light",
+      "description": "PianoKeyboard.kt noncompact key geometry at font scale 1. Selected keys pair primaryContainer with onPrimaryContainer. Read-only synthetic fragment; does not establish contrast acceptance or reproduce scrolling or octave colors.",
+      "html": "<div class=\"ds-native-piano\" role=\"img\" aria-label=\"Read-only synthetic keyboard fragment; C4 selected, octave colors off\"><span class=\"ds-native-piano-white ds-native-piano-selected\">C4</span><span class=\"ds-native-piano-white\">D4</span><span class=\"ds-native-piano-black\"></span></div>",
+      "css": ".ds-native-piano { position:relative; display:flex; width:128px; height:170px; font-family:sans-serif; } .ds-native-piano-white { display:flex; align-items:flex-end; justify-content:center; width:64px; height:170px; background:#FFFFFF; color:#000000; outline:1px solid #444444; outline-offset:-1px; } .ds-native-piano-black { position:absolute; left:40px; width:48px; height:105px; background:#000000; outline:1px solid #444444; outline-offset:-1px; } .ds-native-piano-selected { background:#D5DADD; color:#181B1E; } @media (prefers-color-scheme:dark) { .ds-native-piano-selected { background:#26344B; color:#E1E5E6; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Native compact console",
+    "overview": "Give the musician more space for the song through a compact operating surface. Graphite or cool silver surfaces, neutral control faces, blue selection, amber editing and a quiet song readout express the approved native direction.",
+    "keyCharacteristics": [
+      "Compact faces inside accessible touch targets.",
+      "Material semantics and scalable Android text.",
+      "Musical geometry and register colors remain distinct from application controls."
+    ],
+    "rules": [],
+    "dos": [
+      "Do preserve 48dp essential touch targets and text scaling.",
+      "Do use semantic Compose roles and explicit selected or toggle state.",
+      "Do follow the linked native contracts for layout, storage and principal-key behavior."
+    ],
+    "donts": [
+      "Don't add a History destination or purge recovery records as part of this presentation change.",
+      "Don't transpose notes when the principal key changes.",
+      "Don't use panel previews as device, contrast or owner-acceptance evidence."
+    ]
+  }
+}

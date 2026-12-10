@@ -20,6 +20,8 @@ private const val VERSION_THREE = 3
 private const val VERSION_FOUR = 4
 private const val VERSION_FIVE = 5
 private const val VERSION_SIX = 6
+private const val VERSION_SEVEN = 7
+private const val VERSION_EIGHT = 8
 
 /** Version 3 adds the song key, section lyrics and cues; existing rows keep an unknown key and no text. */
 internal val Migration2To3: Migration =
@@ -61,5 +63,22 @@ internal val Migration5To6: Migration =
             for (table in listOf("songs", "revisions")) {
                 db.execSQL("ALTER TABLE `$table` ADD COLUMN `arrangement` TEXT NOT NULL DEFAULT ''")
             }
+        }
+    }
+
+/** Version 7 adds optional per-section performance setup notes. */
+internal val Migration6To7: Migration =
+    object : Migration(VERSION_SIX, VERSION_SEVEN) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            for (table in listOf("sections", "revision_sections")) {
+                db.execSQL("ALTER TABLE `$table` ADD COLUMN `performanceSetup` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+    }
+
+internal val Migration7To8: Migration =
+    object : Migration(VERSION_SEVEN, VERSION_EIGHT) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `sets` ADD COLUMN `artwork` TEXT")
         }
     }

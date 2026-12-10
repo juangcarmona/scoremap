@@ -12,15 +12,17 @@ import androidx.compose.ui.platform.LocalContext
 internal fun LazyListScope.attachmentsSection(holder: LibraryHolder) {
     val detail = holder.detail ?: return
     item { Text("PDFs", style = MaterialTheme.typography.titleMedium) }
-    item { PdfPicker(holder, detail.id) }
+    if (holder.editMode) item { PdfPicker(holder, detail.id) }
     items(detail.attachments, key = { "pdf-${it.id}" }) { attachment ->
         NamedRow("${attachment.name} (${attachment.pages} pages)") {
             ActionButton("View", "View ${attachment.name}") { holder.viewing = attachment }
-            DestructiveButton("Remove PDF", "Remove PDF ${attachment.name}") {
-                holder.act { mode ->
-                    holder.models.attachments
-                        .remove(detail.id, attachment.id, mode)
-                        .notice
+            if (holder.editMode) {
+                DestructiveButton("Remove PDF", "Remove PDF ${attachment.name}") {
+                    holder.act { mode ->
+                        holder.models.attachments
+                            .remove(detail.id, attachment.id, mode)
+                            .notice
+                    }
                 }
             }
         }
