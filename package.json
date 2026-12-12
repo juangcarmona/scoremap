@@ -63,7 +63,9 @@
     },
     "@hey-api/json-schema-ref-parser": {
       "js-yaml": "4.3.2"
-    }
+    },
+    "cross-spawn": "7.1.2",
+    "dompurify": "3.5.1"
   },
   "scripts": {
     "verify:product": "prodshape --serialization-version v1alpha2 validate",
