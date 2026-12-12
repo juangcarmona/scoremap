@@ -6,14 +6,14 @@ COPY . .
 ARG SOURCE_REVISION
 RUN VITE_SCOREMAP_BUILD=$SOURCE_REVISION npm run build:private
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.103 AS backend
+FROM mcr.microsoft.com/dotnet/sdk:10.0.116 AS backend
 WORKDIR /build
 COPY . .
 RUN dotnet restore ScoreMap.slnx --locked-mode
 ARG SOURCE_REVISION
 RUN dotnet publish src/root/ScoreMap.Api -c Release --no-restore -p:SourceRevisionId=$SOURCE_REVISION -o /out
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 ARG SOURCE_REVISION
 LABEL org.opencontainers.image.revision=$SOURCE_REVISION

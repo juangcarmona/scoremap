@@ -17,8 +17,8 @@
     "@eslint/js": "10.0.1",
     "@fission-ai/openspec": "1.15.0",
     "@hey-api/openapi-ts": "0.97.3",
-    "@juangcarmona/lighthouse": "0.13.27",
-    "@juangcarmona/lighthouse-sdlc": "0.30.1",
+    "@juangcarmona/lighthouse": "0.15.2",
+    "@juangcarmona/lighthouse-sdlc": "0.34.0",
     "@playwright/test": "1.65.1",
     "@prodshape/cli": "0.26.1",
     "@testing-library/jest-dom": "7.0.1",
@@ -63,7 +63,9 @@
     },
     "@hey-api/json-schema-ref-parser": {
       "js-yaml": "4.3.2"
-    }
+    },
+    "cross-spawn": "7.1.2",
+    "dompurify": "3.5.1"
   },
   "scripts": {
     "verify:product": "prodshape --serialization-version v1alpha2 validate",

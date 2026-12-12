@@ -33,7 +33,7 @@ private const val POSITIVE_DARK = 0xFF96E4AD
 private const val POSITIVE_SURFACE_LIGHT = 0xFFE3F3E9
 private const val POSITIVE_LIGHT = 0xFF195C40
 
-// Lighthouse UI 0.2.1 semantic palette. Keep raw theme values confined to this adapter.
+// Lighthouse UI 0.2.2 semantic palette. Keep raw theme values confined to this adapter.
 private val LightColors =
     lightColorScheme(
         primary = Color(ACTION_LIGHT),

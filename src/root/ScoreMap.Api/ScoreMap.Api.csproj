@@ -2,5 +2,7 @@
  <ItemGroup>
   <ProjectReference Include="../../modules/ScoreMap.Modules.Library/ScoreMap.Modules.Library.csproj" />
   <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+  <!-- Pin the transitive cryptography dependency to its security fix. -->
+  <PackageReference Include="Microsoft.Bcl.Cryptography" />
  </ItemGroup>
 </Project>

@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 // Keep this sibling-source coupling version bounded and requalify on upgrade.
 const sdkSource = dirname(createRequire(import.meta.url).resolve('@juangcarmona/lighthouse-sdlc'));
 const sdkPackage = JSON.parse(await readFile(resolve(sdkSource, '../package.json'), 'utf8'));
-assert.equal(sdkPackage.version, '0.30.1');
+assert.equal(sdkPackage.version, '0.34.0');
 const { verificationIntegrity, sourceDigest } = await import(pathToFileURL(resolve(sdkSource, 'verification-integrity.mjs')));
 const { validateImplementationPolicy, withinScope, sourceFiles } = await import(pathToFileURL(resolve(sdkSource, 'implementation.mjs')));
 const { defaults: policy } = JSON.parse(await readFile('.lighthouse/implement.json', 'utf8'));
