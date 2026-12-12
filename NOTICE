@@ -1,5 +1,5 @@
 ScoreMap includes Lighthouse-authored repository guidance and workflows from
-@juangcarmona/lighthouse 0.15.1, @juangcarmona/lighthouse-sdlc 0.33.0 and
+@juangcarmona/lighthouse 0.15.2, @juangcarmona/lighthouse-sdlc 0.34.0 and
 @juangcarmona/lighthouse-ui 0.2.2, under Apache-2.0.
 Applicable upstream license and notice texts remain in the installed packages.
 ArcShape scaffold and arc42-derived material retain their upstream attribution.
