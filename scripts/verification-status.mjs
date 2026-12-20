@@ -2,8 +2,8 @@
 // product model, following the PDaC 0.5.0 coverage-view rules (spec/verification-evidence.md,
 // "Coverage views"; RFC 0183). Derived and read-only: it never changes the model or the evidence.
 //
-// Usage: node scripts/verification-status.mjs [--evidence <file>] [--html <file>] [--summary <file>]
-// With --summary "$GITHUB_STEP_SUMMARY" the Markdown table appears on the workflow run page.
+// Usage: node scripts/verification-status.mjs [--evidence <file>] [--html <file>] [--summary <file>] [--markdown <file>]
+// --summary appends the Markdown table (for example to "$GITHUB_STEP_SUMMARY"); --markdown writes it to its own file.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -15,6 +15,7 @@ const { values } = parseArgs({
     evidence: { type: 'string', default: 'docs/evidence/mvp/verification-evidence.json' },
     html: { type: 'string' },
     summary: { type: 'string' },
+    markdown: { type: 'string' },
   },
 });
 
@@ -30,6 +31,7 @@ async function exists(file) {
 if (!(await exists(values.evidence))) {
   const note = `Verification status: no evidence at \`${values.evidence}\`, so no view was produced.\n`;
   if (values.summary) await fs.appendFile(values.summary, note);
+  if (values.markdown) await fs.writeFile(values.markdown, note);
   console.log(note.trim());
   process.exit(0);
 }
@@ -158,8 +160,8 @@ const reason = (e) => {
   return 'No test result cites this entry';
 };
 
-// Markdown summary for the workflow run page.
-if (values.summary) {
+// Markdown table for the workflow run page and the pull request comment.
+if (values.summary || values.markdown) {
   const md = (s) => String(s).replace(/[|\\`*_<>[\]]/g, (c) => `\\${c}`);
   const lines = [
     '## Verification status',
@@ -188,7 +190,8 @@ if (values.summary) {
     `Evidence: \`${md(values.evidence)}\`, ${raw.results.length} results at revision \`${md(String(raw.revision).slice(0, 7))}\`. Rules: PDaC 0.5.0 coverage views. Each square is one verification entry. This shows what the recorded tests claim, not proof that the product is complete.`,
     '',
   );
-  await fs.appendFile(values.summary, lines.join('\n'));
+  if (values.summary) await fs.appendFile(values.summary, lines.join('\n'));
+  if (values.markdown) await fs.writeFile(values.markdown, lines.join('\n'));
 }
 
 if (values.html) {
