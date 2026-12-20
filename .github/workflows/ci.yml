@@ -177,6 +177,18 @@ jobs:
           # verifyHost runs in the Android host job on this SHA; the final gate requires its success.
           SCOREMAP_ANDROID_HOST_PROVEN_BY_GATE: '1'
         run: npm run verify:delivery
+      # Derived and read-only: relates the recorded evidence to each verification entry of the model.
+      # It warns when the evidence was not re-recorded for this commit.
+      - name: Summarise verification status
+        if: always()
+        run: node scripts/verification-status.mjs --html verification-status.html --summary "$GITHUB_STEP_SUMMARY"
+      - name: Upload the verification status page
+        if: always() && hashFiles('verification-status.html') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: verification-status.html
+          archive: false
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
