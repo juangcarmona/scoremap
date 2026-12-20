@@ -158,7 +158,12 @@ jobs:
             if curl --fail --silent http://localhost:5280/health/ready >/dev/null; then break; fi
             sleep 2
           done
-          curl --fail --silent http://localhost:5280/health/ready >/dev/null
+          if ! curl --fail --silent http://localhost:5280/health/ready >/dev/null; then
+            # Without this the cause stays in a temporary file that the run never shows (#144).
+            echo "::error title=Private server not ready::See the end of the private server log below."
+            tail -n 200 "$RUNNER_TEMP/scoremap-connected.log" || true
+            exit 7
+          fi
           echo "::notice title=Timing::private server became ready after $((SECONDS - started))s"
           started=$SECONDS
           npm run verify:connected
