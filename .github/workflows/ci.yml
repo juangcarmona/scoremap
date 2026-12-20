@@ -217,6 +217,44 @@ jobs:
           else
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$body" >/dev/null
           fi
+      # The same view, computed by `prodshape evidence coverage` (PDaC 0.5.0), published in the pull
+      # request's Artifacts tab (GitHub public preview). Derived and read-only: it never gates the run.
+      # The command is not in a published @prodshape/cli yet (juangcarmona/productshape#343), so the CLI
+      # is built from a pinned commit. Replace the pin with the released version once there is one.
+      - name: Set up pnpm for the pinned ProductShape CLI
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/evidence/mvp/verification-evidence.json') != ''
+        continue-on-error: true
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.1.0
+      - name: Set up Node for the pinned ProductShape CLI
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/evidence/mvp/verification-evidence.json') != ''
+        continue-on-error: true
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Publish the evidence coverage view in the pull request Artifacts tab
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('docs/evidence/mvp/verification-evidence.json') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          PRODSHAPE_REPOSITORY: https://github.com/juangcarmona/productshape.git
+          # Head of juangcarmona/productshape#343 when this step was written.
+          PRODSHAPE_COMMIT: dbe2b5437a3eaaa4bf7c25f87b88c842e8e44e80
+          PR_ARTIFACT_EXTENSION_TAG: v0.5.1
+        run: |
+          cli="$RUNNER_TEMP/productshape"
+          git init --quiet "$cli"
+          git -C "$cli" fetch --quiet --depth 1 "$PRODSHAPE_REPOSITORY" "$PRODSHAPE_COMMIT"
+          git -C "$cli" checkout --quiet FETCH_HEAD
+          test "$(git -C "$cli" rev-parse HEAD)" = "$PRODSHAPE_COMMIT"
+          (cd "$cli" && pnpm install --frozen-lockfile && pnpm --filter @prodshape/cli... build)
+          page="$RUNNER_TEMP/evidence-coverage.html"
+          node "$cli/src/packages/cli/dist/bin.js" --spec-version 0.5.0 evidence coverage \
+            --evidence docs/evidence/mvp/verification-evidence.json --format html --output "$page"
+          gh extension install github/gh-pr-artifact --pin "$PR_ARTIFACT_EXTENSION_TAG"
+          gh pr-artifact publish "$PR" "$page"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
