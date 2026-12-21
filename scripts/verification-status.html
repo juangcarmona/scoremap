@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScoreMap verification status</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5a606b,#9aa1ad);--line:light-dark(#e3e5ea,#262b35);--soft:light-dark(#f5f6f8,#161a21);--passing:light-dark(#0b4f8a,#5aa2e6);--attention:light-dark(#c1121f,#ff5a63);--outdated:light-dark(#b26b00,#e8a33a);--none:light-dark(#b9bdc6,#4a505c)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif;margin:0}
+main{max-width:1100px;margin:0 auto;padding:40px max(5vw,16px)}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:0 0 14px;max-width:24ch}
+h2{font-size:24px;margin:36px 0 8px}
+p{margin:0 0 12px;max-width:68ch}.mute{color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px;margin:24px 0 8px}
+.figs b{display:block;font-size:clamp(32px,4vw,44px);line-height:1}.figs span{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:16px 0}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--passing);outline-offset:2px}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:6px 18px;align-items:center;padding:14px 0;min-height:44px}
+summary::-webkit-details-marker{display:none}
+.name b{display:block}.name small{color:var(--mute);font-size:13px}
+.bar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:var(--soft)}.bar span{border-right:2px solid var(--bg)}.bar span:last-child{border-right:0}
+.cnt{font-size:14px;color:var(--mute)}
+@media(max-width:640px){summary{grid-template-columns:minmax(0,1fr)}}
+ul{list-style:none;margin:0 0 16px;padding:0}
+li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:8px 12px;background:var(--soft);border-radius:6px;margin-bottom:6px;font-size:15px}
+li .why{grid-column:2;font-size:13px;color:var(--mute)}
+code{font-size:13px;overflow-wrap:anywhere}
+.group{font-size:17px;margin:26px 0 4px}.group span{font-weight:400;font-size:14px}
+.warn{background:var(--soft);border-left:4px solid var(--attention);padding:10px 14px}
+.notes{font-size:14px;color:var(--mute);margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<p class="mute" id="source"></p>
+<p class="warn" id="warning" hidden></p>
+<h1 id="headline">Verification status</h1>
+<p>Each verification entry of the product model is matched with the recorded test results that cite it, using the PDaC 0.5.0 coverage-view rules. Colours show which tests exist and what they reported, not that anything is proven.</p>
+<div class="figs" id="figures"></div>
+<div class="legend" id="legend"></div>
+
+<h2>By requirement</h2>
+<div class="tabs" role="group" aria-label="Filter">
+<button id="filter-all" data-filter="all" aria-pressed="true">All</button>
+<button id="filter-attention" data-filter="attention" aria-pressed="false">Not all passing</button>
+<button id="filter-passing" data-filter="passing" aria-pressed="false">All passing</button>
+</div>
+<div id="list"></div>
+<div class="notes">
+<p>An entry is <b>passing</b> when a current result passed and none failed or was inconclusive; <b>failed or inconclusive</b> when any current result was; <b>outdated</b> when only results citing an earlier version exist; <b>no evidence</b> otherwise. A <code>scenario-ref</code> entry counts the results that cite its Structured Behaviour; an inline entry counts results citing the requirement with its anchor.</p>
+<p>Requirements and use cases have no state of their own, only the count of their entries. A passing test can still check the wrong meaning: this shows what the recorded tests claim, not that the product is complete.</p>
+</div>
+</main>
+<script type="application/json" id="data">__VERIFICATION_STATUS__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const STATES = { passing: 'Passing', attention: 'Failed or inconclusive', outdated: 'Outdated', none: 'No evidence' };
+const ORDER = Object.keys(STATES);
+const all = D.requirements.flatMap((r) => r.entries);
+if (!D.evidenceForHead) { const w = document.getElementById('warning'); w.textContent = `The evidence was recorded at ${String(D.evidence.revision).slice(0, 7)}, not at this commit ${String(D.head).slice(0, 7)}. It was not re-recorded in this run.`; w.hidden = false; }
+const n = (s) => all.filter((e) => e.state === s).length;
+document.getElementById('source').textContent = `${D.evidence.results} test results at ${String(D.evidence.revision).slice(0, 7)} · ${D.rules}`;
+const active = D.requirements.filter((r) => r.status === 'active').flatMap((r) => r.entries);
+const an = (s) => active.filter((e) => e.state === s).length;
+document.getElementById('headline').textContent = `Active requirements: ${an('passing')} of ${active.length} entries have passing evidence` + (active.length - an('passing') ? `; ${active.length - an('passing')} do not yet` : '');
+document.getElementById('figures').innerHTML = [[all.length, 'verification entries', 'ink'], ...ORDER.map((s) => [n(s), STATES[s].toLowerCase(), s])]
+  .map(([v, l, s]) => `<div><b style="color:var(--${s === 'ink' ? 'ink' : s})">${v}</b><span>${esc(l)}</span></div>`).join('');
+document.getElementById('legend').innerHTML = ORDER.map((s) => `<span><i class="sw" style="background:var(--${s})"></i>${STATES[s]}</span>`).join('');
+const reason = (e) => {
+  if (e.state === 'passing') return 'Passed: ' + Object.entries(e.passedLevels).map(([l, c]) => `${c} ${l}`).join(', ') + (e.stale ? `; ${e.stale} outdated` : '');
+  if (e.state === 'attention') return e.notPassed.map((r) => { const m = /^deferred:issue-(\d+)/.exec(r.test); return `${r.outcome} (${r.level})${m ? `, deferred to issue #${m[1]}` : ''}`; }).join('; ');
+  if (e.state === 'outdated') return 'Only results citing an earlier version of this entry';
+  return 'No test result cites this entry';
+};
+const row = (r) => {
+  const c = {}; r.entries.forEach((e) => (c[e.state] = (c[e.state] || 0) + 1));
+  const text = [`${c.passing || 0} of ${r.entries.length} passing`, ...ORDER.slice(1).filter((s) => c[s]).map((s) => `${c[s]} ${STATES[s].toLowerCase()}`)].join(', ');
+  const bar = ORDER.filter((s) => c[s]).map((s) => `<span style="width:${(c[s] / r.entries.length) * 100}%;background:var(--${s})" title="${STATES[s]}: ${c[s]}"></span>`).join('');
+  const uc = r.useCases.map((id) => D.useCaseTitles[id] || id).join(', ');
+  const items = r.entries.map((e) => `<li><i class="sw" style="background:var(--${e.state});margin-top:6px"></i><span>${esc(e.label)} <code>${esc(e.ref)}</code></span><span class="why">${esc(reason(e))}</span></li>`).join('');
+  const attention = r.entries.some((e) => e.state !== 'passing');
+  return `<details data-attention="${attention}"><summary><span class="name"><b>${esc(r.title)}</b><small>${esc(r.id)}${uc ? ' · ' + esc(uc) : ''}</small></span><span class="bar" role="img" aria-label="${esc(text)}">${bar}</span><span class="cnt">${esc(text)}</span></summary><ul>${items}</ul></details>`;
+};
+const needs = (r) => Number(r.entries.some((e) => e.state !== 'passing'));
+const GROUPS = { active: 'Active requirements', draft: 'Draft requirements: not yet accepted into the product', deprecated: 'Deprecated requirements' };
+document.getElementById('list').innerHTML = Object.entries(GROUPS).map(([status, title]) => {
+  const group = D.requirements.filter((r) => r.status === status).sort((a, b) => needs(b) - needs(a));
+  if (!group.length) return '';
+  const es = group.flatMap((r) => r.entries);
+  return `<h3 class="group">${esc(title)} <span class="mute">· ${es.filter((e) => e.state === 'passing').length} of ${es.length} entries passing</span></h3>` + group.map(row).join('');
+}).join('');
+const buttons = [...document.querySelectorAll('.tabs button')];
+const apply = (f) => {
+  buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+  document.querySelectorAll('#list details').forEach((d) => { d.hidden = f === 'attention' ? d.dataset.attention !== 'true' : f === 'passing' ? d.dataset.attention === 'true' : false; });
+};
+buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter)));
+const first = document.querySelector('#list details[data-attention=true]');
+if (first) first.open = true;
+}
+</script>
+</body>
+</html>
