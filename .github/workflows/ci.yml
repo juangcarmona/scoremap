@@ -240,8 +240,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           PRODSHAPE_REPOSITORY: https://github.com/juangcarmona/productshape.git
-          # Head of juangcarmona/productshape#343 (adds --scope).
-          PRODSHAPE_COMMIT: b6395c6a5d42f06176d4ebfe8e522d4a0a2fe9bc
+          # juangcarmona/productshape main after #343 merged (evidence coverage, unreleased).
+          PRODSHAPE_COMMIT: 2d8adc77957ef60cb1a25578e416809bba1b6dd8
           PR_ARTIFACT_EXTENSION_TAG: v0.5.1
         run: |
           cli="$RUNNER_TEMP/productshape"
